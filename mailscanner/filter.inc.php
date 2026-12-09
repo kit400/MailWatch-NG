@@ -924,12 +924,13 @@ WHERE
         $return .= '  </div>' . "\n";
 
         // Field / Column
+        $selectedColumn = ($this->display_last && !empty($this->last_column)) ? $this->last_column : 'from_address';
         $return .= '  <div class="filter-field-col filter-col-field">' . "\n";
         $return .= '    <label class="filter-label">' . __('column09', false) . ':</label>' . "\n";
         $return .= '    <select name="column" class="filter-select">' . "\n";
         foreach ($this->columns as $key => $val) {
             $return .= '      <option value="' . $key . '"';
-            if ($this->display_last && $key === $this->last_column) {
+            if ($key === $selectedColumn) {
                 $return .= ' SELECTED';
             }
             $return .= '>' . $val . '</option>' . "\n";
@@ -938,12 +939,13 @@ WHERE
         $return .= '  </div>' . "\n";
 
         // Condition / Operator
+        $selectedOperator = ($this->display_last && !empty($this->last_operator)) ? $this->last_operator : 'LIKE';
         $return .= '  <div class="filter-field-col filter-col-op">' . "\n";
         $return .= '    <label class="filter-label">' . __('operator09', false) . ':</label>' . "\n";
         $return .= '    <select name="operator" class="filter-select">' . "\n";
         foreach ($this->operators as $key => $val) {
             $return .= '      <option value="' . $key . '"';
-            if ($this->display_last && $key === $this->last_operator) {
+            if ($key === $selectedOperator) {
                 $return .= ' SELECTED';
             }
             $return .= '>' . $val . '</option>' . "\n";

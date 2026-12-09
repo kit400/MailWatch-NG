@@ -287,7 +287,7 @@ function getVirusRegex($scanner = null)
  */
 function mailwatch_version()
 {
-    return '6.0.7';
+    return '6.0.9';
 }
 
 function mailwatch_full_version()
