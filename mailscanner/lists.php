@@ -59,12 +59,12 @@ if (isset($_POST['from'])) {
 
 $url_submit = '';
 if (isset($_POST['submit'])) {
-    $url_submit = deepSanitizeInput($_POST['submit'], 'listsubmit');
+    $url_submit = deepSanitizeInput($_POST['submit'], 'url');
     if (!validateInput($url_submit, 'listsubmit')) {
         $url_submit = '';
     }
 } elseif (isset($_GET['submit'])) {
-    $url_submit = deepSanitizeInput($_GET['submit'], 'listsubmit');
+    $url_submit = deepSanitizeInput($_GET['submit'], 'url');
     if (!validateInput($url_submit, 'listsubmit')) {
         $url_submit = '';
     }
@@ -174,7 +174,10 @@ switch ($_SESSION['user_type']) {
 // Scope handling from new modern form
 $scope_type = isset($_POST['scope_type']) ? trim($_POST['scope_type']) : '';
 if ('A' === $_SESSION['user_type']) {
-    if ('global' === $scope_type || empty($scope_type)) {
+    if ('global' === $scope_type) {
+        $to_address = 'default';
+        $url_domain = '';
+    } elseif (empty($scope_type)) {
         if (!empty($url_to) || !empty($url_domain)) {
             if (!empty($url_to) && !empty($url_domain)) {
                 $to_address = $url_to . '@' . $url_domain;

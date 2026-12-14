@@ -6182,7 +6182,7 @@ function validateInput($input, $type)
             }
             break;
         case 'listsubmit':
-            if (preg_match('/^(add|delete)$/', $input)) {
+            if (preg_match('/^(add|delete|bulk_delete)$/', $input)) {
                 return true;
             }
             break;
