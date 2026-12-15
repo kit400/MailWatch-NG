@@ -6712,7 +6712,9 @@ function parse_email_auth_results($headers = '', $spamreport = '', $clientip = '
             if (!$dmarcStatus && preg_match('/\bdmarc=([a-z]+)/i', $authBody, $mDmarc)) {
                 $dmarcStatus = strtoupper($mDmarc[1]);
             }
-            break;
+            if ($spfStatus && $dkimStatus && $dmarcStatus) {
+                break;
+            }
         }
     }
 
