@@ -104,8 +104,11 @@ class Filter
      */
     public function Add($column, $operator, $value, $logic = 'AND')
     {
+        // Trim leading/trailing whitespace (including NBSP from copy-paste)
+        $value = preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', (string)$value);
         // Don't show the last column, operator, and value now
         $value = deepSanitizeInput($value, 'string');
+        $value = trim((string)$value);
         if (!$this->ValidateOperator($operator) || !$this->ValidateColumn($column)
             || !validateInput($value, 'general')) {
             return;
