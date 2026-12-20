@@ -26,6 +26,7 @@
  */
 
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/dmarc_parser.inc.php';
 require_once __DIR__ . '/lib/pear/Mail/mimeDecode.php';
 ini_set('memory_limit', (string)MEMORY_LIMIT);
 
@@ -224,9 +225,11 @@ foreach ($mime_struct as $key => $part) {
             echo ' <tr>' . "\n";
             echo '  <td colspan=2 class="detail">';
 
+            $attachName = '';
             if (property_exists($part, 'd_parameters')) {
                 if (isset($part->d_parameters['filename'])) {
-                    echo htmlspecialchars($part->d_parameters['filename'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $attachName = (string)$part->d_parameters['filename'];
+                    echo htmlspecialchars($attachName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 } else {
                     echo __('nonameattachment06');
                 }
@@ -245,11 +248,15 @@ foreach ($mime_struct as $key => $part) {
                     }
                     $filename .= '.bin';
                 }
+                $attachName = (string)$filename;
                 echo htmlspecialchars($filename, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             }
 
             if (MessagePolicy::canView($message)) {
                 echo ' <a href="viewpart.php?token=' . $_SESSION['token'] . '&amp;id=' . $message_id . '&amp;part=' . $part->mime_id . '">Download</a>';
+                if (dmarc_is_candidate_attachment($attachName, $type)) {
+                    echo ' &nbsp;|&nbsp; <a href="dmarc_analyzer.php?token=' . urlencode($_SESSION['token'] ?? '') . '&amp;id=' . urlencode($message_id) . '&amp;part=' . urlencode($part->mime_id) . '" style="font-weight:600;color:#1f6cb0;">📊 Analyze DMARC</a>';
+                }
             }
 
             echo '  </td>';

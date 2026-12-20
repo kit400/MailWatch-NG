@@ -34,6 +34,15 @@ $isAdmin = ('A' === $userType);
         </a>
       </li>
 
+      <?php if ($isAdmin || 'D' === $userType): ?>
+      <li>
+        <a href="dmarc_analyzer.php">
+          <span class="tool-item-icon"><?php echo mw_icon('shield', '', 16); ?></span>
+          <span>DMARC Report Analyzer</span>
+        </a>
+      </li>
+      <?php endif; ?>
+
       <?php if ($isAdmin): ?>
       <li>
         <a href="settings.php">

@@ -27,6 +27,7 @@
 
 // Require the functions page
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/dmarc_parser.inc.php';
 
 // Require the login function code
 require __DIR__ . '/login.function.php';
@@ -141,6 +142,8 @@ if ($result->num_rows > 1) {
     error_log('WARNING: multiple mails existed for id ' . $url_id . ' only first result displayed to user');
 }
 $listurl = 'lists.php?token=' . urlencode($_SESSION['token'] ?? '') . '&amp;host=' . $row[__('receivedfrom04')] . '&amp;from=' . $row[__('from04')] . '&amp;to=' . $row[__('to04')];
+$isDmarcReport = dmarc_is_report_subject($row[__('subject04')] ?? '');
+$dmarcAnalyzerUrl = 'dmarc_analyzer.php?token=' . urlencode($_SESSION['token'] ?? '') . '&amp;id=' . urlencode($url_id);
 
 $rawAuth = parse_email_auth_results(
     $row['raw_headers_field'] ?? '',
@@ -164,6 +167,12 @@ for ($f = 0; $f < $result->field_count; ++$f) {
     }
     if ('DMARC:' === $fieldn) {
         $row[$f] = format_email_auth_badge('dmarc', $rawAuth['dmarc']);
+    }
+    if ($isDmarcReport && $fieldn === __('subject04')) {
+        $row[$f] = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
+            . '<span>' . $row[$f] . '</span>'
+            . '<a class="btn-action-badge noprint" style="background:#1f6cb0;color:#fff;border-color:#1f6cb0;text-decoration:none;white-space:nowrap;" href="' . $dmarcAnalyzerUrl . '" title="Parse &amp; analyze DMARC aggregate report attachment">📊 Analyze DMARC Report</a>'
+            . '</div>';
     }
     if ($fieldn === __('receivedfrom04')) {
         $output = '<table class="sa_rules_report" width="100%" cellspacing=0 cellpadding=0><tr><td style="vertical-align:middle;">' . $row[$f] . '</td>';
@@ -611,7 +620,11 @@ if (is_array($quarantined) && (count($quarantined) > 0)) {
             if (MessagePolicy::canView($item) && preg_match('!message/rfc822!', $item['type'])) {
                 echo '  <td><a href="viewmail.php?token=' . $_SESSION['token'] . '&amp;id=' . $item['msgid'] . '">' .
                     substr($item['path'], strlen($quarantinedir) + 1) .
-                    '</a></td>' . "\n";
+                    '</a>';
+                if ($isDmarcReport) {
+                    echo ' &nbsp;<a class="btn-action-badge noprint" style="background:#1f6cb0;color:#fff;border-color:#1f6cb0;text-decoration:none;font-size:11px;padding:2px 8px;" href="dmarc_analyzer.php?token=' . urlencode($_SESSION['token'] ?? '') . '&amp;id=' . urlencode($item['msgid']) . '">📊 Analyze DMARC</a>';
+                }
+                echo "</td>\n";
             } else {
                 echo '  <td>' . substr($item['path'], strlen($quarantinedir) + 1) . "</td>\n";
             }
