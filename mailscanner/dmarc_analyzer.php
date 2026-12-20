@@ -268,9 +268,10 @@ html_start('DMARC Report Analyzer', 0, false, false);
 .dmarc-card-hdr { display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-weight: 700; font-size: 14px; color: #0f172a; }
 .dmarc-card-body { padding: 18px; }
 
-.dmarc-dropzone { border: 2px dashed #94a3b8; border-radius: 10px; padding: 26px 18px; text-align: center; background: #f8fafc; transition: all .15s; cursor: pointer; }
+.dmarc-dropzone { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 18px 20px; background: #f8fafc; transition: all .15s; }
 .dmarc-dropzone.dragover { border-color: #1f6cb0; background: #eff6ff; }
-.dmarc-dropzone input[type="file"] { display: none; }
+.dmarc-upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+.dmarc-file-input { flex: 1 1 320px; padding: 8px 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; color: #0f172a; cursor: pointer; }
 .dmarc-file-list { margin-top: 10px; font-size: 12px; color: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 .dmarc-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -572,15 +573,16 @@ html_start('DMARC Report Analyzer', 0, false, false);
         <input type="hidden" name="token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="formtoken" value="<?= htmlspecialchars($formToken, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="action" value="upload">
-        <label class="dmarc-dropzone" id="dmarcDropzone" for="dmarcFilesInput" style="display:block;">
-          <div style="font-size:28px;margin-bottom:6px;">📁</div>
-          <div style="font-weight:600;color:#1e293b;">Drop DMARC report files here or click to browse</div>
-          <div style="font-size:12px;color:#64748b;margin-top:4px;">Supports single or multiple <code>.xml</code>, <code>.gz</code>, <code>.xml.gz</code>, and <code>.zip</code> files (max 5 MB each)</div>
-          <input type="file" name="dmarc_files[]" id="dmarcFilesInput" accept=".xml,.gz,.gzip,.zip,application/xml,text/xml,application/gzip,application/zip" multiple>
+        <div class="dmarc-dropzone" id="dmarcDropzone">
+          <div style="margin-bottom:10px;">
+            <label for="dmarcFilesInput" style="font-weight:600;color:#1e293b;display:block;">Select DMARC report file(s) or drag &amp; drop them here:</label>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;">Supports single or multiple <code>.xml</code>, <code>.gz</code>, <code>.xml.gz</code>, and <code>.zip</code> files (max 5 MB each)</div>
+          </div>
+          <div class="dmarc-upload-row">
+            <input type="file" name="dmarc_files[]" id="dmarcFilesInput" class="dmarc-file-input" accept=".xml,.gz,.gzip,.zip,application/xml,text/xml,application/gzip,application/zip" multiple required>
+            <button type="submit" class="dmarc-btn dmarc-btn-primary">📊 Analyze Uploaded File(s)</button>
+          </div>
           <div class="dmarc-file-list" id="dmarcSelectedFiles"></div>
-        </label>
-        <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-          <button type="submit" class="dmarc-btn dmarc-btn-primary">📊 Analyze Uploaded File(s)</button>
         </div>
       </form>
     </div>
