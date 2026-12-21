@@ -1,9 +1,9 @@
 {
-  "version": "6.0.9",
+  "version": "6.0.10",
   "name": "EFA-NG / MailWatch-NG",
-  "release_date": "2026-08-30",
-  "title": "EFA-NG 6.0.6 Released",
-  "short_description": "Server Migration & Backup Wizard (eFa-Migrate), config audit & parameter diff engine, 48,000x faster dashboard caching with non-blocking UDP PTR DNS lookups, and square refresh controls.",
+  "release_date": "2026-12-21",
+  "title": "EFA-NG 6.0.10 Released",
+  "short_description": "Built-in DMARC Aggregate Report Analyzer (XML/GZ/ZIP upload, auto-detection in detail.php & viewmail.php, multi-report merge, standalone HTML export), multi-header Authentication-Results parsing fix, and automatic whitespace trimming in report filters.",
   "changelog_url": "https://efa-ng.space.ua/docs/08-changelog",
   "upgrade_command": "dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd",
   "instructions": "Option 1 (Interactive CLI Console): Run 'eFa-Configure' via SSH and select '13) Update System & Packages'. Option 2 (Direct Shell Command): dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd"
