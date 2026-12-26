@@ -290,6 +290,20 @@ function mailwatch_version()
     return '6.0.11';
 }
 
+/**
+ * Render a "NEW" menu badge when the current MailWatch/EFA-NG version
+ * matches the release in which the feature was introduced.
+ */
+function mw_new_badge($introducedVersion)
+{
+    $cur = preg_replace('/[^0-9.].*$/', '', (string)mailwatch_version());
+    $intro = preg_replace('/[^0-9.].*$/', '', (string)$introducedVersion);
+    if ($cur === '' || $intro === '' || $cur !== $intro) {
+        return '';
+    }
+    return '<span class="mw-menu-badge-new" title="New in EFA-NG ' . htmlspecialchars($intro, ENT_QUOTES, 'UTF-8') . '">NEW</span>';
+}
+
 function mailwatch_full_version()
 {
     return 'MailWatch-NG-' . mailwatch_version();
@@ -1437,7 +1451,7 @@ function printNavBar()
 
     // 3. Global Settings Gear Dropdown (LibreNMS style for Admins)
     if ('A' === ($_SESSION['user_type'] ?? '')) {
-        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php'];
+        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dmarc_analyzer.php', 'sasl.php'];
         $currScript = basename($_SERVER['SCRIPT_FILENAME']);
         $isGearActive = in_array($currScript, $adminPages, true);
 

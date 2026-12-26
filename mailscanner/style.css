@@ -7007,6 +7007,23 @@ svg.mw-svg-bell path {
     font-weight: 600;
 }
 
+.mw-menu-badge-new {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25);
+    flex-shrink: 0;
+}
+
 
 
 

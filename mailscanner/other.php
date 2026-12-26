@@ -39,6 +39,7 @@ $isAdmin = ('A' === $userType);
         <a href="dmarc_analyzer.php">
           <span class="tool-item-icon"><?php echo mw_icon('shield', '', 16); ?></span>
           <span>DMARC Report Analyzer</span>
+          <?php echo mw_new_badge('6.0.10'); ?>
         </a>
       </li>
       <?php endif; ?>
@@ -54,12 +55,14 @@ $isAdmin = ('A' === $userType);
         <a href="dnsbl.php">
           <span class="tool-item-icon"><?php echo mw_icon('globe', '', 16); ?></span>
           <span><?php echo (__('dnsblmanagement10', false) ?: 'DNSBL / RBL &amp; Unbound DNS'); ?></span>
+          <?php echo mw_new_badge('6.0.9'); ?>
         </a>
       </li>
       <li>
         <a href="sasl.php">
           <span class="tool-item-icon"><?php echo mw_icon('lock', '', 16); ?></span>
           <span><?php echo (__('saslmanagement10', false) ?: 'SASL Authentication &amp; Users'); ?></span>
+          <?php echo mw_new_badge('6.0.11'); ?>
         </a>
       </li>
       <li>
