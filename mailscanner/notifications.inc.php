@@ -487,6 +487,19 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helve
                     'is_active' => 1,
                 ]);
             }
+        } else {
+            // System is up-to-date: deactivate any stale release banners for installed or older versions
+            dbconn();
+            $staleRes = dbquery("SELECT id, version FROM system_notifications WHERE type = 'release' AND (is_active = 1 OR is_banner = 1)");
+            if ($staleRes) {
+                while ($staleRow = $staleRes->fetch_assoc()) {
+                    $stVer = trim((string)($staleRow['version'] ?? ''));
+                    if ($stVer === '' || !version_compare($stVer, $currentVersion, '>')) {
+                        $stId = (int)$staleRow['id'];
+                        dbquery("UPDATE system_notifications SET is_active = 0, is_banner = 0 WHERE id = $stId");
+                    }
+                }
+            }
         }
 
         $result = [
