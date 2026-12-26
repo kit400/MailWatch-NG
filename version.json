@@ -1,9 +1,9 @@
 {
-  "version": "6.0.10",
+  "version": "6.0.11",
   "name": "EFA-NG / MailWatch-NG",
-  "release_date": "2026-12-21",
-  "title": "EFA-NG 6.0.10 Released",
-  "short_description": "Built-in DMARC Aggregate Report Analyzer (XML/GZ/ZIP upload, auto-detection in detail.php & viewmail.php, multi-report merge, standalone HTML export), multi-header Authentication-Results parsing fix, and automatic whitespace trimming in report filters.",
+  "release_date": "2026-12-26",
+  "title": "EFA-NG 6.0.11 Released",
+  "short_description": "Built-in SASL Authentication & Virtual User Management in eFa-Configure and MailWatch-NG Web UI (Dovecot auth-only SHA512-CRYPT virtual users, Postfix Submission 587/TLS, sender-login mismatch protection, outbound smarthost LMDB SASL), plus SELinux eFa10.te v1.0.36 and version banner fix.",
   "changelog_url": "https://efa-ng.space.ua/docs/08-changelog",
   "upgrade_command": "dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd",
   "instructions": "Option 1 (Interactive CLI Console): Run 'eFa-Configure' via SSH and select '13) Update System & Packages'. Option 2 (Direct Shell Command): dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd"
