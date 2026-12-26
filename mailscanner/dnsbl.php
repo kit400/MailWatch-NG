@@ -1180,7 +1180,8 @@ html_start('DNSBL / RBL & Unbound DNS Management', 0, false, false);
                 <p class="settings-subtitle">Manage SpamAssassin DNSBL/URIBL/DNSWL scoring rules (quarantine with full visibility in MailWatch), Unbound recursion, and optional Postfix hard reject.</p>
             </div>
         </div>
-        <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <a href="rep_dnsbl_stats.php" class="dnsbl-test-btn" style="background: #2563eb; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">📊 Effectiveness Stats <?php echo mw_new_badge('6.0.11'); ?></a>
             <button type="button" id="btnRunDnsblTest" class="dnsbl-test-btn" onclick="runDnsblDiagnostics()">🔍 Test DNSBL / Resolver</button>
         </div>
     </div>

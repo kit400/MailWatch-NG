@@ -414,6 +414,7 @@ class Filter
             $this->AddReport('rep_sa_score_dist.php', __('assassinscoredist14', false) ?: 'SpamAssassin Score Distribution');
             $this->AddReport('rep_sa_rule_hits.php', __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', false, '6.0.11');
             $this->AddReport('rep_dcc_stats.php', __('dccstats14', false) ?: 'DCC & Digest Statistics', false, '6.0.11');
+            $this->AddReport('rep_dnsbl_stats.php', __('dnsblstats14', false) ?: 'DNSBL / RBL Effectiveness', false, '6.0.11');
         }
         if (true === get_conf_truefalse('MCPChecks')) {
             $this->AddReport('rep_mcp_score_dist.php', __('mcpscoredist14', false) ?: 'MCP Score Distribution');
@@ -488,6 +489,7 @@ class Filter
             $categories['security']['items'][] = ['url' => 'rep_sa_score_dist.php', 'title' => __('assassinscoredist14', false) ?: 'SpamAssassin Scores', 'icon' => '🎯'];
             $categories['security']['items'][] = ['url' => 'rep_sa_rule_hits.php', 'title' => __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', 'icon' => '⚡', 'new_in' => '6.0.11'];
             $categories['security']['items'][] = ['url' => 'rep_dcc_stats.php', 'title' => __('dccstats14', false) ?: 'DCC & Digest Statistics', 'icon' => '🧪', 'new_in' => '6.0.11'];
+            $categories['security']['items'][] = ['url' => 'rep_dnsbl_stats.php', 'title' => __('dnsblstats14', false) ?: 'DNSBL / RBL Effectiveness', 'icon' => '🌐', 'new_in' => '6.0.11'];
         }
         if (true === get_conf_truefalse('MCPChecks')) {
             $categories['security']['items'][] = ['url' => 'rep_mcp_score_dist.php', 'title' => __('mcpscoredist14', false) ?: 'MCP Scores', 'icon' => '🔒'];
@@ -708,6 +710,9 @@ WHERE
             } elseif (strpos($url, 'sender') !== false || strpos($url, 'recipient') !== false || strpos($url, 'relay') !== false) {
                 $icon = '👥';
                 $badge = 'Statistics';
+            } elseif (strpos($url, 'dnsbl_') !== false) {
+                $icon = '🌐';
+                $badge = 'DNSBL / RBL';
             } elseif (strpos($url, 'dcc_') !== false) {
                 $icon = '🧪';
                 $badge = 'DCC / Digest';

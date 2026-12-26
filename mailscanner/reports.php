@@ -195,6 +195,7 @@ if (true === get_conf_truefalse('UseSpamAssassin')) {
     $filter->AddReport('rep_sa_score_dist.php', __('assassinscoredist14'));
     $filter->AddReport('rep_sa_rule_hits.php', __('assassinrulhit14'), false, '6.0.11');
     $filter->AddReport('rep_dcc_stats.php', __('dccstats14', false) ?: 'DCC & Digest Statistics', false, '6.0.11');
+    $filter->AddReport('rep_dnsbl_stats.php', __('dnsblstats14', false) ?: 'DNSBL / RBL Effectiveness', false, '6.0.11');
 }
 if (true === get_conf_truefalse('MCPChecks')) {
     $filter->AddReport('rep_mcp_score_dist.php', __('mcpscoredist14'));
