@@ -412,7 +412,7 @@ class Filter
 
         if (true === get_conf_truefalse('UseSpamAssassin')) {
             $this->AddReport('rep_sa_score_dist.php', __('assassinscoredist14', false) ?: 'SpamAssassin Score Distribution');
-            $this->AddReport('rep_sa_rule_hits.php', __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits');
+            $this->AddReport('rep_sa_rule_hits.php', __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', false, '6.0.11');
             $this->AddReport('rep_dcc_stats.php', __('dccstats14', false) ?: 'DCC & Digest Statistics', false, '6.0.11');
         }
         if (true === get_conf_truefalse('MCPChecks')) {
@@ -486,7 +486,7 @@ class Filter
 
         if (true === get_conf_truefalse('UseSpamAssassin')) {
             $categories['security']['items'][] = ['url' => 'rep_sa_score_dist.php', 'title' => __('assassinscoredist14', false) ?: 'SpamAssassin Scores', 'icon' => '🎯'];
-            $categories['security']['items'][] = ['url' => 'rep_sa_rule_hits.php', 'title' => __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', 'icon' => '⚡'];
+            $categories['security']['items'][] = ['url' => 'rep_sa_rule_hits.php', 'title' => __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', 'icon' => '⚡', 'new_in' => '6.0.11'];
             $categories['security']['items'][] = ['url' => 'rep_dcc_stats.php', 'title' => __('dccstats14', false) ?: 'DCC & Digest Statistics', 'icon' => '🧪', 'new_in' => '6.0.11'];
         }
         if (true === get_conf_truefalse('MCPChecks')) {
