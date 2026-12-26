@@ -413,6 +413,7 @@ class Filter
         if (true === get_conf_truefalse('UseSpamAssassin')) {
             $this->AddReport('rep_sa_score_dist.php', __('assassinscoredist14', false) ?: 'SpamAssassin Score Distribution');
             $this->AddReport('rep_sa_rule_hits.php', __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits');
+            $this->AddReport('rep_dcc_stats.php', __('dccstats14', false) ?: 'DCC & Digest Statistics', false, '6.0.11');
         }
         if (true === get_conf_truefalse('MCPChecks')) {
             $this->AddReport('rep_mcp_score_dist.php', __('mcpscoredist14', false) ?: 'MCP Score Distribution');
@@ -486,6 +487,7 @@ class Filter
         if (true === get_conf_truefalse('UseSpamAssassin')) {
             $categories['security']['items'][] = ['url' => 'rep_sa_score_dist.php', 'title' => __('assassinscoredist14', false) ?: 'SpamAssassin Scores', 'icon' => '🎯'];
             $categories['security']['items'][] = ['url' => 'rep_sa_rule_hits.php', 'title' => __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', 'icon' => '⚡'];
+            $categories['security']['items'][] = ['url' => 'rep_dcc_stats.php', 'title' => __('dccstats14', false) ?: 'DCC & Digest Statistics', 'icon' => '🧪', 'new_in' => '6.0.11'];
         }
         if (true === get_conf_truefalse('MCPChecks')) {
             $categories['security']['items'][] = ['url' => 'rep_mcp_score_dist.php', 'title' => __('mcpscoredist14', false) ?: 'MCP Scores', 'icon' => '🔒'];
@@ -563,10 +565,13 @@ class Filter
         // Render each category dropdown accordion
         foreach ($categories as $catKey => $cat) {
             $hasActiveChild = false;
+            $catNewBadge = '';
             foreach ($cat['items'] as $item) {
                 if ($currentPage === explode('?', $item['url'])[0]) {
                     $hasActiveChild = true;
-                    break;
+                }
+                if ($catNewBadge === '' && !empty($item['new_in']) && function_exists('mw_new_badge')) {
+                    $catNewBadge = mw_new_badge($item['new_in']);
                 }
             }
             $activeClass = $hasActiveChild ? ' active' : '';
@@ -575,6 +580,9 @@ class Filter
             $html .= '            <a href="javascript:void(0);" class="sidebar-dropdown-toggle">' . "\n";
             $html .= '              <i class="nav-icon">' . $cat['icon'] . '</i>' . "\n";
             $html .= '              <span class="menu-text">' . $cat['title'] . '</span>' . "\n";
+            if ($catNewBadge !== '') {
+                $html .= '              ' . $catNewBadge . "\n";
+            }
             $html .= '              <span class="badge badge-pill badge-info">' . count($cat['items']) . '</span>' . "\n";
             $html .= '            </a>' . "\n";
             $html .= '            <div class="sidebar-submenu"' . ($hasActiveChild ? ' style="display:block;"' : '') . '>' . "\n";
@@ -582,7 +590,8 @@ class Filter
             foreach ($cat['items'] as $item) {
                 $isItemActive = ($currentPage === explode('?', $item['url'])[0]);
                 $itemClass = $isItemActive ? ' class="is-active"' : '';
-                $html .= '                <li' . $itemClass . '><a href="' . $item['url'] . '"><span class="sub-icon">' . $item['icon'] . '</span> <span class="sub-text">' . $item['title'] . '</span></a></li>' . "\n";
+                $itemNewBadge = (!empty($item['new_in']) && function_exists('mw_new_badge')) ? mw_new_badge($item['new_in']) : '';
+                $html .= '                <li' . $itemClass . '><a href="' . $item['url'] . '" style="display:flex; align-items:center; gap:6px;"><span class="sub-icon">' . $item['icon'] . '</span> <span class="sub-text">' . $item['title'] . '</span>' . $itemNewBadge . '</a></li>' . "\n";
             }
             $html .= '              </ul>' . "\n";
             $html .= '            </div>' . "\n";
@@ -699,6 +708,9 @@ WHERE
             } elseif (strpos($url, 'sender') !== false || strpos($url, 'recipient') !== false || strpos($url, 'relay') !== false) {
                 $icon = '👥';
                 $badge = 'Statistics';
+            } elseif (strpos($url, 'dcc_') !== false) {
+                $icon = '🧪';
+                $badge = 'DCC / Digest';
             } elseif (strpos($url, 'sa_') !== false || strpos($url, 'mcp_') !== false) {
                 $icon = '🎯';
                 $badge = 'Rules';
@@ -707,10 +719,14 @@ WHERE
                 $badge = 'Security';
             }
 
+            $newBadgeHtml = (!empty($report['newInVersion']) && function_exists('mw_new_badge'))
+                ? mw_new_badge($report['newInVersion'])
+                : '';
+
             echo '      <a href="' . $url . '" class="portal-card">' . "\n";
             echo '        <div class="portal-card-top">' . "\n";
             echo '          <span class="portal-card-icon">' . $icon . '</span>' . "\n";
-            echo '          <span class="portal-card-badge">' . $badge . '</span>' . "\n";
+            echo '          <span style="display:inline-flex; align-items:center; gap:6px;">' . $newBadgeHtml . '<span class="portal-card-badge">' . $badge . '</span></span>' . "\n";
             echo '        </div>' . "\n";
             echo '        <div class="portal-card-title">' . $report['description'] . '</div>' . "\n";
             echo '        <div class="portal-card-arrow">View &rarr;</div>' . "\n";
@@ -1026,8 +1042,9 @@ WHERE
      * @param string $url
      * @param string $description
      * @param bool   $useToken
+     * @param string $newInVersion
      */
-    public function AddReport($url, $description, $useToken = false)
+    public function AddReport($url, $description, $useToken = false, $newInVersion = '')
     {
         // test if url exists if it is remove the old one. This fixes double shown urls for the reports
         foreach ($this->reports as $key => $report) {
@@ -1035,7 +1052,7 @@ WHERE
                 unset($this->reports[$key]);
             }
         }
-        $this->reports[] = ['url' => $url, 'description' => $description, 'useToken' => $useToken];
+        $this->reports[] = ['url' => $url, 'description' => $description, 'useToken' => $useToken, 'newInVersion' => $newInVersion];
     }
 
     /**
