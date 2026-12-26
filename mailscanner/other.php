@@ -170,7 +170,7 @@ $isAdmin = ('A' === $userType);
     <ul class="tools-list">
       <li>
         <a href="https://t.me/EFA_NG" target="_blank" rel="noopener noreferrer" style="font-weight: 600;">
-          <span class="tool-item-icon"><i class="fa fa-paper-plane" style="color: #24A1DE;"></i></span>
+          <span class="tool-item-icon" style="color: #24A1DE;"><?php echo mw_icon('telegram', '', 16); ?></span>
           <span>EFA-NG Official Telegram Channel</span>
           <span class="external-arrow" style="color: #24A1DE;">↗</span>
         </a>
