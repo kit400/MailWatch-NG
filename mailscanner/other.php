@@ -57,6 +57,12 @@ $isAdmin = ('A' === $userType);
         </a>
       </li>
       <li>
+        <a href="sasl.php">
+          <span class="tool-item-icon"><?php echo mw_icon('lock', '', 16); ?></span>
+          <span><?php echo (__('saslmanagement10', false) ?: 'SASL Authentication &amp; Users'); ?></span>
+        </a>
+      </li>
+      <li>
         <a href="system_notifications.php">
           <span class="tool-item-icon"><?php echo mw_icon('broadcast', '', 16); ?></span>
           <span><?php echo (__('notifications10', false) ?: 'System Notifications &amp; Broadcast'); ?></span>
