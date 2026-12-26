@@ -438,7 +438,8 @@ function html_start($title, $refresh = 0, $cacheable = true, $report = false)
     } else {
         echo '<title>' . __('mwforms03') . $title . '</title>' . "\n";
     }
-    echo '<link rel="stylesheet" type="text/css" href="./style.css?v=' . (file_exists(__DIR__ . '/style.css') ? filemtime(__DIR__ . '/style.css') : '1') . '">' . "\n";
+    $styleVer = rawurlencode((string)mailwatch_version()) . '-' . (file_exists(__DIR__ . '/style.css') ? (filesize(__DIR__ . '/style.css') . '-' . filemtime(__DIR__ . '/style.css')) : '1');
+    echo '<link rel="stylesheet" type="text/css" href="./style.css?v=' . $styleVer . '">' . "\n";
     if (is_file(__DIR__ . '/skin.css')) {
         echo '<link rel="stylesheet" href="./skin.css" type="text/css">';
     }
