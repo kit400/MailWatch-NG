@@ -248,6 +248,7 @@ if (true === get_conf_truefalse('UseSpamAssassin')) {
     $filter->AddReport('rep_bayes_stats.php', __('bayesstats14', false) ?: 'Bayes & Learning Health', false, '6.0.12');
     $filter->AddReport('rep_dcc_stats.php', __('dccstats14', false) ?: 'DCC & Digest Statistics', false, '6.0.11');
     $filter->AddReport('rep_dnsbl_stats.php', __('dnsblstats14', false) ?: 'DNSBL / RBL Effectiveness', false, '6.0.11');
+    $filter->AddReport('rep_threat_intel.php', __('threatintelstats14', false) ?: 'Community Threat Intelligence Stats', false, '6.1.0');
 }
 if (true === get_conf_truefalse('MCPChecks')) {
     $filter->AddReport('rep_mcp_score_dist.php', __('mcpscoredist14'));

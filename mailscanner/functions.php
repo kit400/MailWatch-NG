@@ -392,6 +392,58 @@ function mw_drilldown_url($column, $operator, $value, $returnTo = 'rep_message_l
         . '&amp;return_to=' . urlencode((string)$returnTo);
 }
 
+/**
+ * Read-only lookup of a sender IP in the local Ed25519-verified EFA-NG
+ * Community Threat Intelligence SQLite database. Fail-silent if absent.
+ */
+function mw_threat_intel_lookup_ip($ip)
+{
+    $ip = trim((string)$ip);
+    if ($ip === '' || filter_var($ip, FILTER_VALIDATE_IP) === false) {
+        return null;
+    }
+    $dbPath = '/var/lib/efa-threatintel/intel.sqlite';
+    if (!class_exists('SQLite3') || !is_readable($dbPath)) {
+        return null;
+    }
+    static $db = null;
+    static $failed = false;
+    if ($failed) {
+        return null;
+    }
+    try {
+        if ($db === null) {
+            $db = new SQLite3($dbPath, SQLITE3_OPEN_READONLY);
+            $db->busyTimeout(200);
+        }
+        $stmt = $db->prepare('SELECT tier, confidence, nodes, expires_at FROM reputation WHERE ip = :ip AND expires_at > :now LIMIT 1');
+        if (!$stmt) {
+            return null;
+        }
+        $stmt->bindValue(':ip', $ip, SQLITE3_TEXT);
+        $stmt->bindValue(':now', time(), SQLITE3_INTEGER);
+        $res = $stmt->execute();
+        if (!$res) {
+            return null;
+        }
+        $row = $res->fetchArray(SQLITE3_ASSOC);
+        $res->finalize();
+        $stmt->close();
+        if (!is_array($row)) {
+            return null;
+        }
+        return [
+            'tier' => (int)$row['tier'],
+            'confidence' => (float)$row['confidence'],
+            'nodes' => (int)$row['nodes'],
+            'expires_at' => (int)$row['expires_at'],
+        ];
+    } catch (\Throwable $e) {
+        $failed = true;
+        return null;
+    }
+}
+
 function mailwatch_full_version()
 {
     return 'MailWatch-NG-' . mailwatch_version();
@@ -1461,7 +1513,7 @@ function printNavBar()
     if (!DISTRIBUTED_SETUP) {
         $nav['quarantine.php'] = ['title' => __('quarantine03'), 'icon' => mw_icon('quarantine', 'nav-icon', 15)];
     }
-    $reportsNewVersions = (true === get_conf_truefalse('UseSpamAssassin')) ? ['6.0.11', '6.0.12'] : ['6.0.12'];
+    $reportsNewVersions = (true === get_conf_truefalse('UseSpamAssassin')) ? ['6.0.11', '6.0.12', '6.1.0'] : ['6.0.12'];
     $nav['reports.php'] = [
         'title' => __('reports03'),
         'icon' => mw_icon('reports', 'nav-icon', 15),

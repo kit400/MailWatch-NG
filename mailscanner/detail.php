@@ -175,7 +175,25 @@ for ($f = 0; $f < $result->field_count; ++$f) {
             . '</div>';
     }
     if ($fieldn === __('receivedfrom04')) {
-        $output = '<table class="sa_rules_report" width="100%" cellspacing=0 cellpadding=0><tr><td style="vertical-align:middle;">' . $row[$f] . '</td>';
+        $ctiBadgeHtml = '';
+        $ctiIp = trim((string)($row['raw_clientip_field'] ?? ''));
+        $ctiHit = mw_threat_intel_lookup_ip($ctiIp);
+        $ctiLink = ('A' === ($_SESSION['user_type'] ?? '')) ? 'threat_intel.php' : 'rep_threat_intel.php';
+        if (is_array($ctiHit)) {
+            $tNum = (int)$ctiHit['tier'];
+            $tStyle = ($tNum >= 3)
+                ? 'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;'
+                : (($tNum === 2)
+                    ? 'background:#ffedd5;color:#9a3412;border:1px solid #fdba74;'
+                    : 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;');
+            $tName = ($tNum >= 3) ? 'Tier 3 (CRIT)' : (($tNum === 2) ? 'Tier 2 (HIGH)' : 'Tier 1 (MED)');
+            $expStr = gmdate('Y-m-d H:i', (int)$ctiHit['expires_at']) . ' UTC';
+            $tip = sprintf('Listed in EFA-NG Community Threat Intel • Confidence: %.2f • Nodes: %d • Expires: %s', $ctiHit['confidence'], $ctiHit['nodes'], $expStr);
+            $ctiBadgeHtml = ' <a href="' . $ctiLink . '" class="noprint" title="' . htmlspecialchars($tip, ENT_QUOTES) . '" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none;' . $tStyle . '">🛡️ Community Threat Intel: ' . $tName . '</a>';
+        } elseif (preg_match('/\b(EFA_COMM_(?:MED|HIGH|CRIT))\b/', (string)($row['raw_spamrep_field'] ?? ''), $cm)) {
+            $ctiBadgeHtml = ' <a href="' . $ctiLink . '" class="noprint" title="Matched EFA-NG Community Threat Intel at delivery time (now decayed/expired)" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;text-decoration:none;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">🛡️ Matched ' . htmlspecialchars($cm[1]) . '</a>';
+        }
+        $output = '<table class="sa_rules_report" width="100%" cellspacing=0 cellpadding=0><tr><td style="vertical-align:middle;">' . $row[$f] . $ctiBadgeHtml . '</td>';
         if (LISTS) {
             $output .= '<td class="noprint" align="right" style="vertical-align:middle;">' .
                 '<div class="detail-list-actions">' .
