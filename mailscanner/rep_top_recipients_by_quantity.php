@@ -40,6 +40,7 @@ $graphgenerator = new GraphGenerator();
 $graphgenerator->sqlQuery = '
  SELECT
   REPLACE(to_address,",",", ") as `name`,
+  to_address as `raw_to`,
   COUNT(*) as `count`,
   SUM(size) as `size`
  FROM
@@ -63,6 +64,7 @@ $graphgenerator->tableColumns = [
 ];
 $graphgenerator->sqlColumns = [
     'name',
+    'raw_to',
     'count',
     'size',
 ];
@@ -76,6 +78,12 @@ $graphgenerator->graphColumns = [
     'dataFormattedColumn' => 'countconv',
 ];
 $graphgenerator->graphTitle = __('top10recipqt42');
+$graphgenerator->drilldown = [
+    'column' => 'to_address',
+    'operator' => '=',
+    'sourceColumn' => 'raw_to',
+    'displayColumns' => ['name'],
+];
 $graphgenerator->printPieGraph();
 
 // Add footer

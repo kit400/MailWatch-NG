@@ -287,7 +287,7 @@ function getVirusRegex($scanner = null)
  */
 function mailwatch_version()
 {
-    return '6.0.12';
+    return '6.0.13';
 }
 
 /**
@@ -1452,7 +1452,11 @@ function printNavBar()
     $nav['dashboard.php'] = ['title' => 'Dashboard', 'icon' => mw_icon('dashboard', 'nav-icon', 15)];
     $nav['status.php'] = ['title' => __('recentmessages03'), 'icon' => mw_icon('messages', 'nav-icon', 15)];
     if (LISTS) {
-        $nav['lists.php'] = ['title' => __('lists03'), 'icon' => mw_icon('lists', 'nav-icon', 15)];
+        $nav['lists.php'] = [
+            'title' => __('lists03'),
+            'icon' => mw_icon('lists', 'nav-icon', 15),
+            'badge' => mw_section_new_badge(['6.0.13']),
+        ];
     }
     if (!DISTRIBUTED_SETUP) {
         $nav['quarantine.php'] = ['title' => __('quarantine03'), 'icon' => mw_icon('quarantine', 'nav-icon', 15)];
@@ -1561,7 +1565,7 @@ function printNavBar()
         $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php'];
         $currScript = basename($_SERVER['SCRIPT_FILENAME']);
         $isGearActive = in_array($currScript, $adminPages, true);
-        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12'];
+        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13'];
         $gearNewBadge = mw_section_new_badge($adminToolsNewVersions, 'mw-nav-badge-new');
         $toolsDropdownNewBadge = mw_section_new_badge($adminToolsNewVersions, '');
 
@@ -1608,8 +1612,8 @@ function printNavBar()
         echo '    <a href="mysql_status.php" class="dropdown-item' . ('mysql_status.php' === $currScript ? ' active' : '') . '">' . "\n";
         echo '      <span class="dropdown-icon">' . mw_icon('database', '', 16) . '</span>' . "\n";
         echo '      <div class="dropdown-item-text">' . "\n";
-        echo '        <div class="dropdown-item-title">' . __('mysqldatabasestatus10') . '</div>' . "\n";
-        echo '        <div class="dropdown-item-sub">Database health and statistics</div>' . "\n";
+        echo '        <div class="dropdown-item-title">' . __('mysqldatabasestatus10') . mw_new_badge('6.0.13') . '</div>' . "\n";
+        echo '        <div class="dropdown-item-sub">Database health, tuning advisor &amp; statistics</div>' . "\n";
         echo '      </div>' . "\n";
         echo '    </a>' . "\n";
         echo '    <a href="msconfig.php" class="dropdown-item' . ('msconfig.php' === $currScript ? ' active' : '') . '">' . "\n";
@@ -6312,7 +6316,7 @@ function validateInput($input, $type)
             }
             break;
         case 'listsubmit':
-            if (preg_match('/^(add|delete|bulk_delete)$/', $input)) {
+            if (preg_match('/^(add|delete|bulk_delete|fix_patterns)$/', $input)) {
                 return true;
             }
             break;

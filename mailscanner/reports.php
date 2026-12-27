@@ -110,6 +110,24 @@ if (isset($_POST['action']) || isset($_GET['action'])) {
             $ddOp = isset($_GET['op']) ? (string)$_GET['op'] : 'LIKE';
             $ddVal = isset($_GET['val']) ? sanitizeInput($_GET['val']) : '';
             if ($ddCol !== '' && $ddVal !== '') {
+                // Replace any prior conflicting filter on the same column/operator so
+                // clicking another row in a Top report never produces contradictory AND clauses
+                $kept = [];
+                foreach ($filter->item as $it) {
+                    if (isset($it[0], $it[1])) {
+                        if ($it[0] === $ddCol && $it[1] === $ddOp) {
+                            continue;
+                        }
+                        if ($ddCol === 'date' && $ddOp === '=' && $it[0] === 'date' && in_array($it[1], ['>=', '='], true)) {
+                            continue;
+                        }
+                    }
+                    $kept[] = $it;
+                }
+                $filter->item = $kept;
+                if (!empty($filter->item)) {
+                    $filter->item[0][3] = 'AND';
+                }
                 $filter->Add($ddCol, $ddOp, $ddVal, 'AND');
             }
             break;

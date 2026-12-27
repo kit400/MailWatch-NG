@@ -36,6 +36,19 @@ class GraphGenerator
     public $types;
     public $printTable = true;
     public $settings = [];
+    /**
+     * Optional row/cell drill-down config:
+     *   [
+     *     'column'         => 'from_address',
+     *     'operator'       => '=',
+     *     'sourceColumn'   => 'name',
+     *     'displayColumns' => ['name'],
+     *     'returnTo'       => 'rep_message_listing.php',
+     *   ]
+     *
+     * @var array<string, mixed>|null
+     */
+    public $drilldown = null;
 
     private $data = [];
     private $numResult;
@@ -429,10 +442,42 @@ class GraphGenerator
         }
         echo '    </tr>' . "\n";
 
+        $ddActive = is_array($this->drilldown) && !empty($this->drilldown['column']) && function_exists('mw_drilldown_url');
+        $ddCol = $ddActive ? (string)$this->drilldown['column'] : '';
+        $ddOp = $ddActive ? (string)($this->drilldown['operator'] ?? '=') : '=';
+        $ddSrc = $ddActive ? (string)($this->drilldown['sourceColumn'] ?? '') : '';
+        $ddReturn = $ddActive ? (string)($this->drilldown['returnTo'] ?? 'rep_message_listing.php') : 'rep_message_listing.php';
+        $ddDisplayCols = $ddActive
+            ? (isset($this->drilldown['displayColumns']) && is_array($this->drilldown['displayColumns'])
+                ? $this->drilldown['displayColumns']
+                : [$ddSrc])
+            : [];
+
         for ($i = 0; $i < $this->numResult; ++$i) {
-            echo '    <tr>' . "\n";
+            $rowHref = '';
+            $rowRawVal = '';
+            if ($ddActive && $ddSrc !== '' && isset($this->data[$ddSrc][$i])) {
+                $rowRawVal = trim(strip_tags((string)$this->data[$ddSrc][$i]));
+                if ($rowRawVal !== '') {
+                    $rowHref = mw_drilldown_url($ddCol, $ddOp, $rowRawVal, $ddReturn);
+                }
+            }
+
+            if ($rowHref !== '') {
+                $jsHref = html_entity_decode($rowHref, ENT_QUOTES, 'UTF-8');
+                $rowTitle = htmlspecialchars('Filter messages: ' . $ddCol . ' ' . $ddOp . ' ' . $rowRawVal, ENT_QUOTES, 'UTF-8');
+                echo '    <tr class="mw-drilldown-row" title="' . $rowTitle . '" onclick="if(!event.target.closest(\'a,button,input\')){window.location.href=' . htmlspecialchars(json_encode($jsHref), ENT_QUOTES, 'UTF-8') . ';}">' . "\n";
+            } else {
+                echo '    <tr>' . "\n";
+            }
+
             foreach ($this->tableColumns as $columnName => $columnTitle) {
-                echo '     <td>' . $this->data[$columnName][$i] . '</td>' . "\n";
+                $cellVal = $this->data[$columnName][$i];
+                if ($rowHref !== '' && in_array($columnName, $ddDisplayCols, true)) {
+                    echo '     <td><a href="' . $rowHref . '" class="mw-drilldown-link">' . $cellVal . '</a></td>' . "\n";
+                } else {
+                    echo '     <td>' . $cellVal . '</td>' . "\n";
+                }
             }
             echo '    </tr>' . "\n";
         }

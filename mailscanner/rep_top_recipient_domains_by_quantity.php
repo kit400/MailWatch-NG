@@ -76,6 +76,12 @@ $graphgenerator->graphColumns = [
     'dataFormattedColumn' => 'countconv',
 ];
 $graphgenerator->graphTitle = __('top10recipdomqt40');
+$graphgenerator->drilldown = [
+    'column' => 'to_domain',
+    'operator' => '=',
+    'sourceColumn' => 'name',
+    'displayColumns' => ['name'],
+];
 $graphgenerator->printPieGraph();
 
 // Add footer

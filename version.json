@@ -1,9 +1,9 @@
 {
-  "version": "6.0.12",
+  "version": "6.0.13",
   "name": "EFA-NG / MailWatch-NG",
   "release_date": "2026-12-27",
-  "title": "EFA-NG 6.0.12 Released",
-  "short_description": "DCC Management UI & CLI (eFa-DCC + dcc.php under SELinux Enforcing), 3 new MailWatch-NG analytics reports (SPF/DKIM/DMARC Auth, Bayes & Learning Health, Quarantine & False Positives), modernized SA Score Distribution / Viruses / Top Viruses / MCP Rule Hits, Quick Date Range presets (Today/7d/30d/90d/All), one-click rule/domain drill-down, and multi-version upgrade NEW badge preservation.",
+  "title": "EFA-NG 6.0.13 Released",
+  "short_description": "Allowlist/Blocklist Rule Optimizer & Duplicate Finder (overlap detection, pattern syntax Auto-Fix, Allow vs Block conflict audit), Modernized MariaDB/MySQL Status & MySQLTuner-style Tuning Advisor with 4 ECharts graphs and copyable my.cnf snippet, plus clickable drill-down rows across 11 Top & Date reports.",
   "changelog_url": "https://efa-ng.space.ua/docs/08-changelog",
   "upgrade_command": "dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd",
   "instructions": "Option 1 (Interactive CLI Console): Run 'eFa-Configure' via SSH and select '13) Update System & Packages'. Option 2 (Direct Shell Command): dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd"

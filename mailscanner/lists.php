@@ -13,6 +13,7 @@
  */
 
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/list_optimizer.inc.php';
 require __DIR__ . '/login.function.php';
 
 // Flash feedback messages
@@ -372,6 +373,76 @@ if ('bulk_delete' === $url_submit) {
 }
 
 // -----------------------------------------------------------------------------
+// POST: Auto-Fix Pattern Syntax Warnings (e.g. @*.tld -> *.tld, CIDR -> prefix)
+// -----------------------------------------------------------------------------
+if ('fix_patterns' === $url_submit) {
+    if (false === checkToken($_POST['token'] ?? '')) {
+        header('Location: login.php?error=pagetimeout');
+        exit;
+    }
+    if (false === checkFormToken('/lists.php list token', $_POST['formtoken'] ?? '')) {
+        header('Location: login.php?error=pagetimeout');
+        exit;
+    }
+
+    $fix_items = $_POST['fix_rules'] ?? [];
+    $fixed_count = 0;
+    $dedup_count = 0;
+    if (is_array($fix_items) && !empty($fix_items)) {
+        $scope_cond = ('A' === $_SESSION['user_type']) ? '1=1' : '(' . $_SESSION['global_list'] . ')';
+        foreach ($fix_items as $item_val) {
+            $parts = explode(':', (string)$item_val);
+            if (count($parts) !== 2) {
+                continue;
+            }
+            $target_table = ($parts[0] === 'w') ? 'whitelist' : (($parts[0] === 'b') ? 'blacklist' : '');
+            $target_id = intval($parts[1]);
+            if (!$target_table || $target_id <= 0) {
+                continue;
+            }
+            $rowRes = dbquery("SELECT id, from_address, to_address, to_domain FROM $target_table WHERE id = $target_id AND $scope_cond LIMIT 1");
+            if (!$rowRes || !($row = $rowRes->fetch_assoc())) {
+                continue;
+            }
+            $row['list_type'] = $parts[0];
+            $parsed = ListOptimizer::parseRule($row);
+            if (empty($parsed['warning']) || empty($parsed['warning']['can_autofix'])) {
+                continue;
+            }
+            $newFrom = (string)$parsed['warning']['suggested_from'];
+            $newTo = (string)$parsed['warning']['suggested_to'];
+            if ($newFrom === '') {
+                continue;
+            }
+            $safeNewFrom = safe_value($newFrom);
+            $safeNewTo = safe_value($newTo);
+
+            // If corrected rule already exists in same table & scope, remove the broken one instead of duplicating
+            $dupRes = dbquery("SELECT id FROM $target_table WHERE LOWER(from_address) = LOWER('$safeNewFrom') AND LOWER(to_address) = LOWER('$safeNewTo') AND id <> $target_id LIMIT 1");
+            if ($dupRes && $dupRes->num_rows > 0) {
+                dbquery("DELETE FROM $target_table WHERE id = $target_id AND $scope_cond");
+                $dedup_count++;
+            } else {
+                dbquery("UPDATE $target_table SET from_address = '$safeNewFrom', to_address = '$safeNewTo' WHERE id = $target_id AND $scope_cond");
+                $fixed_count++;
+            }
+        }
+        if ($fixed_count > 0 || $dedup_count > 0) {
+            $msgParts = [];
+            if ($fixed_count > 0) {
+                $msgParts[] = "fixed $fixed_count pattern(s)";
+            }
+            if ($dedup_count > 0) {
+                $msgParts[] = "merged $dedup_count duplicate broken pattern(s)";
+            }
+            $summary = implode(' and ', $msgParts);
+            audit_log("Allow/Block list optimizer: $summary");
+            $flash_success = 'Successfully ' . $summary . '.';
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
 // Load Entries from DB
 // -----------------------------------------------------------------------------
 $sql_w = 'SELECT id, from_address, to_address, to_domain FROM whitelist WHERE ' . $_SESSION['global_list'] . ' ORDER BY from_address ASC';
@@ -393,6 +464,10 @@ while ($row = $res_b->fetch_assoc()) {
 $count_w = count($whitelists);
 $count_b = count($blacklists);
 $count_total = $count_w + $count_b;
+
+// Run fast O(N) duplicate / overlap / conflict / pattern analysis
+$optReport = ListOptimizer::analyze($whitelists, $blacklists);
+$optCounts = $optReport['counts'];
 
 html_start(__('wblists07'), 0, false, false);
 ?>
@@ -1115,6 +1190,225 @@ input[type="text"].search-input:focus,
     font-size: 12px;
     margin: 0;
 }
+
+/* Rule Optimizer & Duplicate Finder Styles */
+.btn-optimizer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #f59e0b;
+    background: #fffbeb;
+    color: #92400e;
+    transition: all 0.15s ease;
+}
+.btn-optimizer-toggle:hover {
+    background: #fef3c7;
+    box-shadow: 0 2px 5px rgba(245, 158, 11, 0.18);
+}
+.btn-optimizer-toggle.is-clean {
+    border-color: #86efac;
+    background: #f0fdf4;
+    color: #166534;
+}
+.opt-count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #d97706;
+    color: #ffffff;
+}
+.btn-optimizer-toggle.is-clean .opt-count-pill {
+    background: #16a34a;
+}
+
+.optimizer-card {
+    background: #ffffff;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
+    margin-bottom: 22px;
+    overflow: hidden;
+}
+.optimizer-card.is-clean {
+    border-color: #bbf7d0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.optimizer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    background: linear-gradient(90deg, #fffbeb 0%, #fef9c3 100%);
+    border-bottom: 1px solid #fde68a;
+}
+.optimizer-card.is-clean .optimizer-header {
+    background: linear-gradient(90deg, #f0fdf4 0%, #dcfce7 100%);
+    border-bottom-color: #bbf7d0;
+}
+.optimizer-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.optimizer-subtitle {
+    font-size: 12px;
+    color: #475569;
+    margin: 3px 0 0 0;
+}
+.optimizer-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+.opt-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.opt-tab-btn:hover {
+    background: #f1f5f9;
+}
+.opt-tab-btn.active {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #1e293b;
+}
+.opt-tab-badge {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #1e293b;
+}
+.opt-tab-btn.active .opt-tab-badge {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+.optimizer-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12.5px;
+    color: #334155;
+}
+.optimizer-body {
+    padding: 16px 20px;
+    max-height: 540px;
+    overflow-y: auto;
+}
+.opt-group-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+.opt-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12.5px;
+}
+.opt-group-items {
+    background: #ffffff;
+}
+.opt-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12.5px;
+}
+.opt-item-row:last-child {
+    border-bottom: none;
+}
+.opt-item-row:hover {
+    background: #f8fafc;
+}
+.opt-reason {
+    font-size: 11.5px;
+    color: #64748b;
+}
+.opt-fix-arrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-weight: 700;
+}
+.row-issue-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 7px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    vertical-align: middle;
+}
+.row-issue-shadowed, .row-issue-duplicate {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+}
+.row-issue-warning {
+    background: #ffedd5;
+    color: #9a3412;
+    border-color: #fdba74;
+}
+.row-issue-conflict {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
 </style>
 
 <div class="lists-container">
@@ -1154,7 +1448,14 @@ input[type="text"].search-input:focus,
                 </div>
             </div>
 
-            <button type="button" class="btn-modern-primary" onclick="toggleAddForm()" style="margin-left: 6px;">
+            <button type="button" class="btn-optimizer-toggle <?= ($optCounts['total_actionable'] === 0) ? 'is-clean' : '' ?>" id="optimizerToggleBtn" onclick="toggleOptimizerPanel()" title="Find duplicate, overlapping, conflicting or invalid rules">
+                <span><?= ($optCounts['total_actionable'] === 0) ? '✅' : '🧹' ?></span>
+                <span>Optimize</span>
+                <span class="opt-count-pill"><?= number_format($optCounts['total_actionable']) ?></span>
+                <?= mw_new_badge('6.0.13') ?>
+            </button>
+
+            <button type="button" class="btn-modern-primary" onclick="toggleAddForm()" style="margin-left: 4px;">
                 <span>+</span> Add Rule
             </button>
         </div>
@@ -1282,6 +1583,76 @@ input[type="text"].search-input:focus,
         </div>
     </div>
 
+    <!-- Rule Optimizer & Duplicate Finder Card -->
+    <div class="optimizer-card <?= ($optCounts['total_actionable'] === 0) ? 'is-clean' : '' ?>" id="optimizerCard" style="display: none;">
+        <div class="optimizer-header">
+            <div>
+                <h2 class="optimizer-title">
+                    <span><?= ($optCounts['total_actionable'] === 0) ? '✅' : '🧹' ?></span>
+                    Rule Optimizer &amp; Duplicate Finder
+                    <?= mw_new_badge('6.0.13') ?>
+                </h2>
+                <p class="optimizer-subtitle">
+                    Detects redundant rules covered by wildcards/domains/IP prefixes (e.g. <code>*.ru</code> covering <code>user@example.ru</code>), exact duplicates, invalid patterns, and Allow/Block conflicts using exact MailScanner matching rules.
+                </p>
+            </div>
+            <button type="button" class="btn-modern-secondary" onclick="toggleOptimizerPanel()" style="padding: 6px 12px; font-size: 12px;">
+                ✕ Close
+            </button>
+        </div>
+
+        <div class="optimizer-tabs">
+            <button type="button" class="opt-tab-btn active" id="optTabShadowed" onclick="switchOptTab('shadowed')">
+                <span>📐</span> Overlapped / Shadowed <span class="opt-tab-badge"><?= number_format($optCounts['shadowed']) ?></span>
+            </button>
+            <button type="button" class="opt-tab-btn" id="optTabDuplicates" onclick="switchOptTab('duplicates')">
+                <span>♻️</span> Exact / Equiv Duplicates <span class="opt-tab-badge"><?= number_format($optCounts['duplicates']) ?></span>
+            </button>
+            <button type="button" class="opt-tab-btn" id="optTabWarnings" onclick="switchOptTab('warnings')">
+                <span>🔧</span> Pattern Warnings <span class="opt-tab-badge"><?= number_format($optCounts['warnings']) ?></span>
+            </button>
+            <button type="button" class="opt-tab-btn" id="optTabConflicts" onclick="switchOptTab('conflicts')">
+                <span>⚡</span> Allow vs Block Conflicts <span class="opt-tab-badge"><?= number_format($optCounts['conflicts']) ?></span>
+            </button>
+        </div>
+
+        <div class="optimizer-action-bar" id="optimizerActionBar">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span>Selected for removal: <strong id="optSelectedCount">0</strong></span>
+                <button type="button" class="btn-modern-secondary" onclick="optSelectAllSafe()" style="padding: 4px 10px; font-size: 11.5px;">
+                    Select All Safe (<?= number_format($optCounts['safe_removable']) ?>)
+                </button>
+                <button type="button" class="btn-modern-secondary" onclick="optClearSelection()" style="padding: 4px 10px; font-size: 11.5px;">
+                    Clear
+                </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <?php if ($optCounts['autofixable_warnings'] > 0): ?>
+                <form action="lists.php" method="post" id="optFixPatternsForm" onsubmit="return confirmOptFixPatterns();" style="display:inline;">
+                    <input type="hidden" name="token" value="<?= $_SESSION['token'] ?>">
+                    <input type="hidden" name="formtoken" value="<?= generateFormToken('/lists.php list token') ?>">
+                    <input type="hidden" name="submit" value="fix_patterns">
+                    <div id="optFixInputsContainer" style="display:none;"></div>
+                    <button type="submit" class="btn-modern-primary" style="background: #0f766e; padding: 6px 12px; font-size: 12px;">
+                        🔧 Auto-Fix Pattern Warnings (<?= number_format($optCounts['autofixable_warnings']) ?>)
+                    </button>
+                </form>
+                <?php endif; ?>
+                <form action="lists.php" method="post" id="optBulkDeleteForm" onsubmit="return confirmOptDelete();" style="display:inline;">
+                    <input type="hidden" name="token" value="<?= $_SESSION['token'] ?>">
+                    <input type="hidden" name="formtoken" value="<?= generateFormToken('/lists.php list token') ?>">
+                    <input type="hidden" name="submit" value="bulk_delete">
+                    <div id="optSelectedInputsContainer" style="display:none;"></div>
+                    <button type="submit" class="btn-danger-sm" id="optRemoveSelectedBtn" disabled style="padding: 6px 13px; font-size: 12px;">
+                        🗑 Optimize &amp; Remove Selected (<span id="optRemoveBtnCount">0</span>)
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="optimizer-body" id="optimizerBody"></div>
+    </div>
+
     <!-- Rules Management Card -->
     <div class="rules-card">
         <!-- Tabs Header -->
@@ -1326,6 +1697,16 @@ input[type="text"].search-input:focus,
                     <option value="email">Email Addresses</option>
                     <option value="domain">Domains (@...)</option>
                     <option value="ip">IP Addresses</option>
+                </select>
+
+                <!-- Optimization Status Filter -->
+                <select id="issueFilter" class="filter-select" onchange="handleFilterChange()">
+                    <option value="">All Statuses</option>
+                    <option value="any">⚠ Issues Only (<?= number_format($optCounts['total_actionable']) ?>)</option>
+                    <option value="shadowed">📐 Overlapped (<?= number_format($optCounts['shadowed']) ?>)</option>
+                    <option value="duplicate">♻️ Duplicates (<?= number_format($optCounts['duplicates']) ?>)</option>
+                    <option value="warning">🔧 Pattern Warnings (<?= number_format($optCounts['warnings']) ?>)</option>
+                    <option value="conflict">⚡ Overridden Blocks (<?= number_format($optCounts['dead_blocks']) ?>)</option>
                 </select>
             </div>
 
@@ -1422,6 +1803,8 @@ input[type="text"].search-input:focus,
     var CSRF_TOKEN = <?= json_encode($_SESSION['token'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     var rawWhitelist = <?= json_encode($whitelists, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     var rawBlacklist = <?= json_encode($blacklists, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var optReport = <?= json_encode($optReport, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var ruleIssues = (optReport && optReport.rule_issues) ? optReport.rule_issues : {};
 
     function classifyRule(item) {
         var from = item.from_address || '';
@@ -1462,11 +1845,25 @@ input[type="text"].search-input:focus,
     var searchQuery = '';
     var scopeFilterVal = '';
     var patternFilterVal = '';
+    var issueFilterVal = '';
     var sortColumn = 'from';
     var sortDirection = 'asc';
     var currentPage = 1;
     var pageSize = 25;
     var selectedKeys = {};
+
+    // Optimizer state
+    var optCurrentTab = 'shadowed';
+    var optSelectedKeys = {};
+    if (optReport && Array.isArray(optReport.safe_remove_keys)) {
+        optReport.safe_remove_keys.forEach(function(k) { optSelectedKeys[k] = true; });
+    }
+    if (optReport && optReport.counts) {
+        if (optReport.counts.shadowed > 0) optCurrentTab = 'shadowed';
+        else if (optReport.counts.duplicates > 0) optCurrentTab = 'duplicates';
+        else if (optReport.counts.warnings > 0) optCurrentTab = 'warnings';
+        else if (optReport.counts.conflicts > 0) optCurrentTab = 'conflicts';
+    }
 
     function getFilteredData() {
         return allRules.filter(function(r) {
@@ -1478,6 +1875,11 @@ input[type="text"].search-input:focus,
             }
             if (patternFilterVal && r.patternType !== patternFilterVal) {
                 return false;
+            }
+            if (issueFilterVal) {
+                var iss = ruleIssues[r.key];
+                if (!iss) return false;
+                if (issueFilterVal !== 'any' && iss.kind !== issueFilterVal) return false;
             }
             if (searchQuery) {
                 var q = searchQuery.toLowerCase();
@@ -1584,6 +1986,16 @@ input[type="text"].search-input:focus,
                 + '&amp;listid=' + r.id
                 + '&amp;to=' + encodeURIComponent(r.to);
 
+            var issueBadgeHtml = '';
+            var iss = ruleIssues[r.key];
+            if (iss) {
+                var issIcon = (iss.kind === 'shadowed') ? '📐' : ((iss.kind === 'duplicate') ? '♻️' : ((iss.kind === 'warning') ? '🔧' : '⚡'));
+                var targetOptTab = (iss.kind === 'duplicate') ? 'duplicates' : ((iss.kind === 'warning') ? 'warnings' : ((iss.kind === 'conflict') ? 'conflicts' : 'shadowed'));
+                issueBadgeHtml = '<button type="button" class="row-issue-badge row-issue-' + escapeHtml(iss.kind) + '" onclick="openOptimizerOnTab(\'' + targetOptTab + '\')" title="' + escapeHtml(iss.detail) + '">'
+                    + issIcon + ' ' + escapeHtml(iss.label)
+                    + '</button>';
+            }
+
             rowsHtml += '<tr data-key="' + escapeHtml(r.key) + '">'
                 + '<td style="text-align: center;"><input type="checkbox" class="row-checkbox" data-key="' + escapeHtml(r.key) + '" value="' + escapeHtml(r.key) + '" ' + (isChecked ? 'checked' : '') + '></td>'
                 + '<td>' + typeBadge + '</td>'
@@ -1591,6 +2003,7 @@ input[type="text"].search-input:focus,
                     + '<span style="margin-right: 5px;" title="' + escapeHtml(r.patternType) + '">' + patternIcon + '</span>'
                     + '<span class="sender-text">' + escapeHtml(r.from) + '</span>'
                     + '<button type="button" class="btn-row-copy" data-sender="' + escapeHtml(r.from) + '" title="Copy sender to clipboard">📋</button>'
+                    + issueBadgeHtml
                 + '</td>'
                 + '<td>' + scopeBadge + '</td>'
                 + '<td style="text-align: right;">'
@@ -1696,6 +2109,8 @@ input[type="text"].search-input:focus,
     window.handleFilterChange = function() {
         scopeFilterVal = document.getElementById('scopeFilter').value;
         patternFilterVal = document.getElementById('patternFilter').value;
+        var issueEl = document.getElementById('issueFilter');
+        issueFilterVal = issueEl ? issueEl.value : '';
         currentPage = 1;
         renderTable();
     };
@@ -1759,11 +2174,261 @@ input[type="text"].search-input:focus,
         searchQuery = '';
         scopeFilterVal = '';
         patternFilterVal = '';
+        issueFilterVal = '';
         document.getElementById('filterSearchInput').value = '';
         document.getElementById('searchClearBtn').style.display = 'none';
         document.getElementById('scopeFilter').value = '';
         document.getElementById('patternFilter').value = '';
+        var issueEl = document.getElementById('issueFilter');
+        if (issueEl) issueEl.value = '';
         window.switchListTab('all');
+    };
+
+    // -------------------------------------------------------------------------
+    // Rule Optimizer & Duplicate Finder UI Logic
+    // -------------------------------------------------------------------------
+    function renderRuleTypePill(t) {
+        return (t === 'w')
+            ? '<span class="badge-pill pill-allow">✔ ALLOW</span>'
+            : '<span class="badge-pill pill-block">✖ BLOCK</span>';
+    }
+
+    function renderScopePill(r) {
+        if (r.scope_kind === 'global') return '<span class="badge-scope-global">Global</span>';
+        if (r.scope_kind === 'domain') return '<span class="badge-scope-domain">' + escapeHtml(r.scope_label) + '</span>';
+        return '<span class="badge-scope-user">' + escapeHtml(r.scope_label) + '</span>';
+    }
+
+    function updateOptSelectionUi() {
+        var keys = Object.keys(optSelectedKeys);
+        var cnt = keys.length;
+        var cntEl = document.getElementById('optSelectedCount');
+        var btnCntEl = document.getElementById('optRemoveBtnCount');
+        var btnEl = document.getElementById('optRemoveSelectedBtn');
+        var boxEl = document.getElementById('optSelectedInputsContainer');
+        if (cntEl) cntEl.textContent = cnt;
+        if (btnCntEl) btnCntEl.textContent = cnt;
+        if (btnEl) btnEl.disabled = (cnt === 0);
+        if (boxEl) {
+            var html = '';
+            keys.forEach(function(k) {
+                html += '<input type="hidden" name="selected_rules[]" value="' + escapeHtml(k) + '">';
+            });
+            boxEl.innerHTML = html;
+        }
+
+        // Populate auto-fix hidden inputs
+        var fixBox = document.getElementById('optFixInputsContainer');
+        if (fixBox && optReport && Array.isArray(optReport.warnings)) {
+            var fHtml = '';
+            optReport.warnings.forEach(function(w) {
+                if (w.can_autofix) {
+                    fHtml += '<input type="hidden" name="fix_rules[]" value="' + escapeHtml(w.rule.key) + '">';
+                }
+            });
+            fixBox.innerHTML = fHtml;
+        }
+    }
+
+    function renderOptimizerBody() {
+        var body = document.getElementById('optimizerBody');
+        if (!body || !optReport) return;
+
+        ['shadowed', 'duplicates', 'warnings', 'conflicts'].forEach(function(t) {
+            var mapId = { shadowed: 'optTabShadowed', duplicates: 'optTabDuplicates', warnings: 'optTabWarnings', conflicts: 'optTabConflicts' };
+            var el = document.getElementById(mapId[t]);
+            if (el) el.classList.toggle('active', optCurrentTab === t);
+        });
+
+        var html = '';
+
+        if (optCurrentTab === 'shadowed') {
+            var groups = optReport.shadowed_groups || [];
+            if (groups.length === 0) {
+                html = '<div class="empty-table-state" style="padding:26px;"><div class="empty-icon">✅</div><h4 class="empty-title">No overlapped / shadowed rules found</h4><p class="empty-desc">Every active rule provides distinct coverage without being eclipsed by a broader wildcard, domain, or IP prefix.</p></div>';
+            } else {
+                groups.forEach(function(g, gIdx) {
+                    var p = g.parent;
+                    var items = g.items || [];
+                    var allInGroupChecked = items.length > 0 && items.every(function(it) { return !!optSelectedKeys[it.rule.key]; });
+                    html += '<div class="opt-group-box">'
+                        + '<div class="opt-group-head">'
+                        + '  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">'
+                        + '    <input type="checkbox" ' + (allInGroupChecked ? 'checked' : '') + ' onchange="optToggleGroup(' + gIdx + ', this.checked)" title="Select/deselect all rules in this group">'
+                        + '    <span>Covered by</span> ' + renderRuleTypePill(p.type)
+                        + '    <span class="sender-text">' + escapeHtml(p.from) + '</span>'
+                        + '    ' + renderScopePill(p)
+                        + '  </div>'
+                        + '  <span style="font-size:11.5px; font-weight:700; color:#b45309;">' + items.length + ' redundant rule(s)</span>'
+                        + '</div>'
+                        + '<div class="opt-group-items">';
+                    items.forEach(function(it) {
+                        var r = it.rule;
+                        var chk = !!optSelectedKeys[r.key];
+                        html += '<div class="opt-item-row">'
+                            + '  <label style="display:flex; align-items:center; gap:9px; cursor:pointer; flex-wrap:wrap;">'
+                            + '    <input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="optToggleItem(\'' + escapeHtml(r.key) + '\', this.checked)">'
+                            + '    ' + renderRuleTypePill(r.type)
+                            + '    <span class="sender-text">' + escapeHtml(r.from) + '</span>'
+                            + '    ' + renderScopePill(r)
+                            + '  </label>'
+                            + '  <span class="opt-reason">' + escapeHtml(it.reason) + '</span>'
+                            + '</div>';
+                    });
+                    html += '</div></div>';
+                });
+            }
+        } else if (optCurrentTab === 'duplicates') {
+            var dups = optReport.duplicates || [];
+            if (dups.length === 0) {
+                html = '<div class="empty-table-state" style="padding:26px;"><div class="empty-icon">✅</div><h4 class="empty-title">No exact or equivalent duplicates found</h4><p class="empty-desc">No case-insensitive duplicates, <code>@domain</code> vs <code>domain</code> pairs, or trailing-dot IP duplicates detected.</p></div>';
+            } else {
+                html += '<div class="opt-group-box"><div class="opt-group-items">';
+                dups.forEach(function(d) {
+                    var r = d.rule;
+                    var k = d.kept;
+                    var chk = !!optSelectedKeys[r.key];
+                    html += '<div class="opt-item-row">'
+                        + '  <label style="display:flex; align-items:center; gap:9px; cursor:pointer; flex-wrap:wrap;">'
+                        + '    <input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="optToggleItem(\'' + escapeHtml(r.key) + '\', this.checked)">'
+                        + '    ' + renderRuleTypePill(r.type)
+                        + '    <span class="sender-text">' + escapeHtml(r.from) + '</span>'
+                        + '    ' + renderScopePill(r)
+                        + '  </label>'
+                        + '  <span class="opt-reason">Keep: <strong style="color:#0f172a;">' + escapeHtml(k.from) + '</strong> (#' + k.id + ') &bull; ' + escapeHtml(d.reason) + '</span>'
+                        + '</div>';
+                });
+                html += '</div></div>';
+            }
+        } else if (optCurrentTab === 'warnings') {
+            var warns = optReport.warnings || [];
+            if (warns.length === 0) {
+                html = '<div class="empty-table-state" style="padding:26px;"><div class="empty-icon">✅</div><h4 class="empty-title">No pattern syntax warnings</h4><p class="empty-desc">All sender patterns follow valid MailScanner SQLBlackWhiteList syntax.</p></div>';
+            } else {
+                html += '<div class="opt-group-box"><div class="opt-group-items">';
+                warns.forEach(function(w) {
+                    var r = w.rule;
+                    html += '<div class="opt-item-row">'
+                        + '  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">'
+                        + '    ' + renderRuleTypePill(r.type)
+                        + '    <span class="sender-text" style="color:#b91c1c;">' + escapeHtml(r.from) + '</span>'
+                        + '    ' + renderScopePill(r)
+                        + (w.can_autofix && w.suggested_from ? ' <span>&rarr;</span> <span class="opt-fix-arrow">' + escapeHtml(w.suggested_from) + '</span>' : '')
+                        + '  </div>'
+                        + '  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">'
+                        + '    <span class="opt-reason">' + escapeHtml(w.message) + '</span>'
+                        + '  </div>'
+                        + '</div>';
+                });
+                html += '</div></div>';
+            }
+        } else if (optCurrentTab === 'conflicts') {
+            var confs = optReport.conflicts || [];
+            if (confs.length === 0) {
+                html = '<div class="empty-table-state" style="padding:26px;"><div class="empty-icon">✅</div><h4 class="empty-title">No Allowlist vs Blocklist conflicts</h4><p class="empty-desc">Allowlist and Blocklist rules do not overlap or contradict each other.</p></div>';
+            } else {
+                html += '<div class="opt-group-box"><div class="opt-group-items">';
+                confs.forEach(function(c) {
+                    var isDead = (c.kind === 'dead_block');
+                    var bRule = c.block_rule;
+                    var aRule = c.allow_rule;
+                    var chk = isDead && !!optSelectedKeys[bRule.key];
+                    var tagHtml = isDead
+                        ? '<span class="badge-pill pill-block">DEAD BLOCK</span>'
+                        : '<span class="badge-pill" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;">ALLOW EXCEPTION</span>';
+                    html += '<div class="opt-item-row">'
+                        + '  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">'
+                        + (isDead ? '<input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="optToggleItem(\'' + escapeHtml(bRule.key) + '\', this.checked)" title="Select overridden Blocklist rule for removal">' : '<span style="width:14px; display:inline-block;">ℹ️</span>')
+                        + '    ' + tagHtml
+                        + '    <span class="sender-text" style="color:#15803d;">' + escapeHtml(aRule.from) + '</span>'
+                        + '    <span style="color:#64748b;">vs</span>'
+                        + '    <span class="sender-text" style="color:#b91c1c;">' + escapeHtml(bRule.from) + '</span>'
+                        + '    ' + renderScopePill(bRule)
+                        + '  </div>'
+                        + '  <span class="opt-reason">' + escapeHtml(c.message) + '</span>'
+                        + '</div>';
+                });
+                html += '</div></div>';
+            }
+        }
+
+        body.innerHTML = html;
+        updateOptSelectionUi();
+    }
+
+    window.toggleOptimizerPanel = function() {
+        var card = document.getElementById('optimizerCard');
+        if (!card) return;
+        if (card.style.display === 'none') {
+            card.style.display = 'block';
+            renderOptimizerBody();
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+            card.style.display = 'none';
+        }
+    };
+
+    window.openOptimizerOnTab = function(tab) {
+        optCurrentTab = tab;
+        var card = document.getElementById('optimizerCard');
+        if (card) {
+            card.style.display = 'block';
+            renderOptimizerBody();
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    window.switchOptTab = function(tab) {
+        optCurrentTab = tab;
+        renderOptimizerBody();
+    };
+
+    window.optToggleItem = function(key, checked) {
+        if (checked) {
+            optSelectedKeys[key] = true;
+        } else {
+            delete optSelectedKeys[key];
+        }
+        renderOptimizerBody();
+    };
+
+    window.optToggleGroup = function(groupIdx, checked) {
+        var groups = (optReport && optReport.shadowed_groups) ? optReport.shadowed_groups : [];
+        var g = groups[groupIdx];
+        if (!g || !Array.isArray(g.items)) return;
+        g.items.forEach(function(it) {
+            if (checked) {
+                optSelectedKeys[it.rule.key] = true;
+            } else {
+                delete optSelectedKeys[it.rule.key];
+            }
+        });
+        renderOptimizerBody();
+    };
+
+    window.optSelectAllSafe = function() {
+        optSelectedKeys = {};
+        if (optReport && Array.isArray(optReport.safe_remove_keys)) {
+            optReport.safe_remove_keys.forEach(function(k) { optSelectedKeys[k] = true; });
+        }
+        renderOptimizerBody();
+    };
+
+    window.optClearSelection = function() {
+        optSelectedKeys = {};
+        renderOptimizerBody();
+    };
+
+    window.confirmOptDelete = function() {
+        var cnt = Object.keys(optSelectedKeys).length;
+        if (cnt === 0) return false;
+        return confirm('Optimize lists by permanently removing ' + cnt + ' selected redundant/duplicate rule(s)?');
+    };
+
+    window.confirmOptFixPatterns = function() {
+        var cnt = (optReport && optReport.counts) ? (optReport.counts.autofixable_warnings || 0) : 0;
+        if (cnt === 0) return false;
+        return confirm('Auto-fix ' + cnt + ' invalid pattern(s) (e.g. convert @*.tld to *.tld, CIDR to octet prefix, trim whitespace)?');
     };
 
     window.copyToClipboard = function(text) {
@@ -1898,11 +2563,13 @@ input[type="text"].search-input:focus,
     document.addEventListener('DOMContentLoaded', function() {
         bindTableDelegatedEvents();
         renderTable();
+        updateOptSelectionUi();
     });
 
     if (document.readyState !== 'loading') {
         bindTableDelegatedEvents();
         renderTable();
+        updateOptSelectionUi();
     }
 })();
 </script>

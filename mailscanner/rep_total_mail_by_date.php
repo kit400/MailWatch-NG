@@ -47,6 +47,7 @@ $graphgenerator = new GraphGenerator();
 $sql = "
  SELECT
   DATE_FORMAT(date, $date_format) AS xaxis,
+  date AS raw_date,
   COUNT(*) AS total_mail,
   " . MailWatchMetrics::sqlCountClassification('virus') . " AS total_virus,
   SUM(CASE WHEN " . MailWatchMetrics::sqlClassificationCase() . " IN ('spam', 'highspam') THEN 1 ELSE 0 END) AS total_spam,
@@ -156,8 +157,10 @@ if (!$result->num_rows > 0) {
 $result1 = dbquery($sql1);
 
 // pulling the data in variables
+$data_raw_dates = [];
 while ($row = $result->fetch_object()) {
     $data_labels[] = $row->xaxis;
+    $data_raw_dates[] = $row->raw_date;
     $data_total_mail[] = $row->total_mail;
     $data_total_virii[] = $row->total_virus;
     $data_total_blocked[] = $row->total_blocked;
@@ -251,8 +254,16 @@ if (true === $is_MCP_enabled) {
 }
 echo "</tr>\n";
 for ($i = 0, $count_data_total_mail = count($data_total_mail); $i < $count_data_total_mail; ++$i) {
-    echo "<TR BGCOLOR=\"#EBEBEB\">\n";
-    echo " <TD ALIGN=\"CENTER\">$data_labels[$i]</TD>\n";
+    $rawDate = (string)($data_raw_dates[$i] ?? '');
+    $dateHref = $rawDate !== '' ? mw_drilldown_url('date', '=', $rawDate) : '';
+    $dateJsHref = $dateHref !== '' ? html_entity_decode($dateHref, ENT_QUOTES, 'UTF-8') : '';
+    if ($dateHref !== '') {
+        echo '<TR BGCOLOR="#EBEBEB" class="mw-drilldown-row" title="Filter messages for ' . htmlspecialchars($rawDate, ENT_QUOTES) . '" onclick="if(!event.target.closest(\'a,button,input\')){window.location.href=' . htmlspecialchars(json_encode($dateJsHref), ENT_QUOTES, 'UTF-8') . ';}">' . "\n";
+        echo ' <TD ALIGN="CENTER"><a href="' . $dateHref . '" class="mw-drilldown-link">' . htmlspecialchars((string)$data_labels[$i]) . '</a></TD>' . "\n";
+    } else {
+        echo "<TR BGCOLOR=\"#EBEBEB\">\n";
+        echo " <TD ALIGN=\"CENTER\">$data_labels[$i]</TD>\n";
+    }
     echo " <TD bgcolor='#ffffff' ALIGN=\"RIGHT\">" . number_format($data_total_mail[$i]) . '</TD>' . "\n";
     echo ' <TD ALIGN="RIGHT">' . number_format($data_total_clean[$i]) . '</TD>' . "\n";
     echo ' <TD ALIGN="RIGHT">' . number_format($data_total_clean[$i] / $data_total_mail[$i] * 100, 1) . '</TD>' . "\n";

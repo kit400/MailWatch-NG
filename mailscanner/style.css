@@ -7667,5 +7667,24 @@ svg.mw-svg-bell path {
     box-sizing: border-box;
 }
 
+/* Clickable Drill-Down Report Rows & Links */
+.reportTable tr.mw-drilldown-row {
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+.reportTable tr.mw-drilldown-row:hover td {
+    background-color: #eff6ff !important;
+}
+a.mw-drilldown-link {
+    color: #0369a1;
+    font-weight: 600;
+    text-decoration: none;
+}
+a.mw-drilldown-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+
 
 

@@ -104,6 +104,7 @@ $isAdmin = ('A' === $userType);
         <a href="mysql_status.php">
           <span class="tool-item-icon"><?php echo mw_icon('database', '', 16); ?></span>
           <span><?php echo __('mysqldatabasestatus10'); ?></span>
+          <?php echo mw_new_badge('6.0.13'); ?>
         </a>
       </li>
       <li>

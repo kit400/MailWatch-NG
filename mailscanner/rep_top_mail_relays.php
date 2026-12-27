@@ -85,6 +85,12 @@ $graphgenerator->graphColumns = [
     'dataFormattedColumn' => 'countconv',
 ];
 $graphgenerator->graphTitle = __('top10mailrelays39');
+$graphgenerator->drilldown = [
+    'column' => 'clientip',
+    'operator' => '=',
+    'sourceColumn' => 'clientip',
+    'displayColumns' => ['hostname', 'clientip'],
+];
 $graphgenerator->printPieGraph();
 
 // Add footer

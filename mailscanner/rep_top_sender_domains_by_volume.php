@@ -76,6 +76,12 @@ $graphgenerator->graphColumns = [
     'dataFormattedColumn' => 'sizeconv',
 ];
 $graphgenerator->graphTitle = __('top10senderdomvol45');
+$graphgenerator->drilldown = [
+    'column' => 'from_domain',
+    'operator' => '=',
+    'sourceColumn' => 'name',
+    'displayColumns' => ['name'],
+];
 $graphgenerator->printPieGraph();
 
 // Add footer

@@ -278,13 +278,16 @@ if (!empty($tldList)) {
       foreach ($tldList as $item) {
           $pctShare = ($totalMessages > 0) ? round(($item['count'] / $totalMessages) * 100, 1) : 0;
           $spamPct = ($item['count'] > 0) ? round(($item['total_spam'] / $item['count']) * 100, 1) : 0;
+          $tldVal = '[.]' . $item['tld'] . '$';
+          $tldHref = mw_drilldown_url($domainField, 'REGEXP', $tldVal);
+          $tldJsHref = html_entity_decode($tldHref, ENT_QUOTES, 'UTF-8');
           ?>
-          <tr>
+          <tr class="mw-drilldown-row" title="Filter messages for .<?php echo htmlspecialchars($item['tld'], ENT_QUOTES); ?>" onclick="if(!event.target.closest('a,button,input')){window.location.href=<?php echo htmlspecialchars(json_encode($tldJsHref), ENT_QUOTES, 'UTF-8'); ?>;}">
             <td style="text-align:center; font-weight:600; color:#64748b;"><?php echo $rank++; ?></td>
             <td style="font-weight:600;">
-              <span style="display:inline-block; background:#f1f5f9; color:#1e293b; padding:2px 8px; border-radius:4px; font-family:monospace; font-size:12px; border:1px solid #e2e8f0;">
+              <a href="<?php echo $tldHref; ?>" class="mw-drilldown-link" style="display:inline-block; background:#f1f5f9; padding:2px 8px; border-radius:4px; font-family:monospace; font-size:12px; border:1px solid #e2e8f0;">
                 .<?php echo htmlspecialchars($item['tld']); ?>
-              </span>
+              </a>
             </td>
             <td>
               <?php
