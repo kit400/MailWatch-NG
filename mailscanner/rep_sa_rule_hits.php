@@ -519,7 +519,7 @@ $exportFileName = 'sa_rule_hits_' . $view . '_' . date('Ymd') . '.csv';
       ?>
       <tr data-search="<?php echo htmlspecialchars(strtolower($r['rule'] . ' ' . $descText), ENT_QUOTES); ?>">
         <td style="text-align:center; font-weight:600; color:#64748b;"><?php echo $rank++; ?></td>
-        <td><span class="<?php echo $ruleCls; ?>"><?php echo htmlspecialchars($r['rule']); ?></span></td>
+        <td><a href="<?php echo mw_drilldown_url('spamreport', 'LIKE', $r['rule'] . ' '); ?>" class="<?php echo $ruleCls; ?>" style="text-decoration:none;" title="Inspect messages matching <?php echo htmlspecialchars($r['rule']); ?>"><?php echo htmlspecialchars($r['rule']); ?></a></td>
         <td style="font-size:12px; color:#334155;"><?php echo htmlspecialchars($descText); ?></td>
         <td style="text-align:right;">
           <span class="<?php echo $scoreCls; ?>"><?php echo ($sc > 0 ? '+' : '') . sprintf('%.2f', $sc); ?></span>

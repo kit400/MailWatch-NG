@@ -786,7 +786,7 @@ $exportFileName = 'dnsbl_rbl_effectiveness_' . $catFilter . '_' . date('Ymd') . 
       <tr data-search="<?php echo htmlspecialchars($searchHay, ENT_QUOTES); ?>">
         <td style="text-align:center; font-weight:600; color:#64748b;"><?php echo $rank++; ?></td>
         <td>
-          <span class="<?php echo $ruleCls; ?>" title="<?php echo htmlspecialchars($r['desc']); ?>"><?php echo htmlspecialchars($r['rule']); ?></span>
+          <a href="<?php echo mw_drilldown_url('spamreport', 'LIKE', $r['rule'] . ' '); ?>" class="<?php echo $ruleCls; ?>" style="text-decoration:none;" title="Inspect messages matching <?php echo htmlspecialchars($r['rule']); ?> — <?php echo htmlspecialchars($r['desc']); ?>"><?php echo htmlspecialchars($r['rule']); ?></a>
           <?php if ($r['desc'] !== ''): ?>
             <div style="font-size:10.5px; color:#64748b; margin-top:2px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="<?php echo htmlspecialchars($r['desc']); ?>">
               <?php echo htmlspecialchars($r['desc']); ?>

@@ -326,8 +326,11 @@ $exportFileName = 'dcc_digest_stats_' . date('Ymd') . '.csv';
       (<?php echo number_format($totalMsgs); ?> messages &bull; spam threshold <?php echo $reqScore; ?> &bull; <?php echo $elapsed; ?>s)
     </span>
   </div>
-  <div style="font-size:11.5px; color:#64748b;">
-    Respects active report filters &bull; Compares DCC, DCC Reputation, Digest Multiple, Pyzor &amp; Razor2
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <span style="font-size:11.5px; color:#64748b;">Compares DCC, DCC Reputation, Digest Multiple, Pyzor &amp; Razor2</span>
+    <?php if ('A' === ($_SESSION['user_type'] ?? 'U')): ?>
+      <a href="dcc.php" style="text-decoration:none; background:#0f766e; color:#fff; padding:5px 11px; border-radius:6px; font-size:11.5px; font-weight:600; display:inline-flex; align-items:center; gap:5px;">⚙️ Configure DCC <?php echo mw_new_badge('6.0.12'); ?></a>
+    <?php endif; ?>
   </div>
 </div>
 
@@ -474,7 +477,7 @@ $exportFileName = 'dcc_digest_stats_' . date('Ymd') . '.csv';
           }
       ?>
       <tr>
-        <td><span class="dcc-pill-rule"><?php echo htmlspecialchars($row['code']); ?></span></td>
+        <td><a href="<?php echo mw_drilldown_url('spamreport', 'LIKE', $row['code'] . ' '); ?>" class="dcc-pill-rule" style="text-decoration:none;" title="Inspect messages matching <?php echo htmlspecialchars($row['code']); ?>"><?php echo htmlspecialchars($row['code']); ?></a></td>
         <td style="font-size:11.5px; color:#64748b;"><?php echo htmlspecialchars($row['group']); ?></td>
         <td style="font-size:12px; color:#334155;"><?php echo htmlspecialchars($row['desc']); ?></td>
         <td style="text-align:right; font-weight:700; color:#0f172a;"><?php echo number_format($row['total']); ?></td>

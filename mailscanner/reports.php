@@ -86,6 +86,33 @@ if (isset($_POST['action']) || isset($_GET['action'])) {
             $filter->item = [];
             $filter->display_last = 0;
             break;
+        case 'quick_date':
+            $daysRaw = isset($_GET['days']) ? strtolower(trim((string)$_GET['days'])) : 'all';
+            // Remove existing date >= / date = filters while keeping other active filters
+            $kept = [];
+            foreach ($filter->item as $it) {
+                if (isset($it[0], $it[1]) && $it[0] === 'date' && in_array($it[1], ['>=', '='], true)) {
+                    continue;
+                }
+                $kept[] = $it;
+            }
+            $filter->item = $kept;
+            if (in_array($daysRaw, ['1', '7', '30', '90'], true)) {
+                $daysInt = (int)$daysRaw;
+                $targetDate = ($daysInt === 1) ? date('Y-m-d') : date('Y-m-d', strtotime('-' . ($daysInt - 1) . ' days'));
+                $filter->Add('date', '>=', $targetDate, 'AND');
+            } elseif (!empty($filter->item)) {
+                $filter->item[0][3] = 'AND';
+            }
+            break;
+        case 'drilldown':
+            $ddCol = isset($_GET['col']) ? sanitizeInput($_GET['col']) : '';
+            $ddOp = isset($_GET['op']) ? (string)$_GET['op'] : 'LIKE';
+            $ddVal = isset($_GET['val']) ? sanitizeInput($_GET['val']) : '';
+            if ($ddCol !== '' && $ddVal !== '') {
+                $filter->Add($ddCol, $ddOp, $ddVal, 'AND');
+            }
+            break;
         case 'destroy':
             session_destroy();
             echo "Session destroyed\n";
@@ -158,6 +185,10 @@ if (isset($_POST['action']) || isset($_GET['action'])) {
         $returnTo = deepSanitizeInput($_GET['return_to'], 'url');
     }
     if (!empty($returnTo) && preg_match('/^(rep_[a-z0-9_]+|reports|status|messages)\.php(\?[^#]*)?$/i', $returnTo)) {
+        if ((strpos($returnTo, 'rep_message_listing.php') === 0 || strpos($returnTo, 'rep_message_ops.php') === 0 || strpos($returnTo, 'rep_audit_log.php') === 0)
+            && strpos($returnTo, 'token=') === false && !empty($_SESSION['token'])) {
+            $returnTo .= (strpos($returnTo, '?') === false ? '?' : '&') . 'token=' . urlencode((string)$_SESSION['token']);
+        }
         header('Location: ' . $returnTo);
         exit;
     }
@@ -177,8 +208,10 @@ $filter->AddReport('rep_previous_day.php', __('messhours14'));
 $filter->AddReport('rep_top_mail_relays.php', __('topmailrelay14'));
 $filter->AddReport('rep_top_countries.php', __('topcountries14'));
 
-$filter->AddReport('rep_top_viruses.php', __('topvirus14'));
-$filter->AddReport('rep_viruses.php', __('virusrepor14'));
+$filter->AddReport('rep_top_viruses.php', __('topvirus14'), false, '6.0.12');
+$filter->AddReport('rep_viruses.php', __('virusrepor14'), false, '6.0.12');
+$filter->AddReport('rep_auth_stats.php', __('authstats14', false) ?: 'SPF / DKIM / DMARC Authentication', false, '6.0.12');
+$filter->AddReport('rep_quarantine_fp.php', __('quarantinefp14', false) ?: 'Quarantine & False Positives', false, '6.0.12');
 
 $filter->AddReport('rep_top_senders_by_quantity.php', __('topsendersqt14'));
 $filter->AddReport('rep_top_senders_by_volume.php', __('topsendersvol14'));
@@ -192,14 +225,15 @@ $filter->AddReport('rep_top_recipient_domains_by_volume.php', __('toprecipdomvol
 $filter->AddReport('rep_top_tlds.php', __('toptlds14'));
 
 if (true === get_conf_truefalse('UseSpamAssassin')) {
-    $filter->AddReport('rep_sa_score_dist.php', __('assassinscoredist14'));
+    $filter->AddReport('rep_sa_score_dist.php', __('assassinscoredist14'), false, '6.0.12');
     $filter->AddReport('rep_sa_rule_hits.php', __('assassinrulhit14'), false, '6.0.11');
+    $filter->AddReport('rep_bayes_stats.php', __('bayesstats14', false) ?: 'Bayes & Learning Health', false, '6.0.12');
     $filter->AddReport('rep_dcc_stats.php', __('dccstats14', false) ?: 'DCC & Digest Statistics', false, '6.0.11');
     $filter->AddReport('rep_dnsbl_stats.php', __('dnsblstats14', false) ?: 'DNSBL / RBL Effectiveness', false, '6.0.11');
 }
 if (true === get_conf_truefalse('MCPChecks')) {
     $filter->AddReport('rep_mcp_score_dist.php', __('mcpscoredist14'));
-    $filter->AddReport('rep_mcp_rule_hits.php', __('mcprulehit14'));
+    $filter->AddReport('rep_mcp_rule_hits.php', __('mcprulehit14'), false, '6.0.12');
 }
 if ('A' === $_SESSION['user_type']) {
     $filter->AddReport('rep_audit_log.php', __('auditlog14'), true);

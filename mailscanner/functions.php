@@ -287,21 +287,109 @@ function getVirusRegex($scanner = null)
  */
 function mailwatch_version()
 {
-    return '6.0.11';
+    return '6.0.12';
 }
 
 /**
  * Render a "NEW" menu badge when the current MailWatch/EFA-NG version
  * matches the release in which the feature was introduced.
  */
-function mw_new_badge($introducedVersion)
+/**
+ * Return the previous installed version recorded prior to the last version upgrade
+ * (e.g. '6.0.10' after upgrading 6.0.10 -> 6.0.12). Returns '' on fresh installs.
+ *
+ * @return string
+ */
+function mw_previous_version()
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+
+    $candidates = [
+        '/var/cache/mailwatch/previous_version',
+        '/etc/eFa-Previous-Version',
+    ];
+    foreach ($candidates as $path) {
+        if (is_readable($path)) {
+            $raw = trim((string)@file_get_contents($path));
+            $raw = preg_replace('/^eFa-/i', '', $raw);
+            $ver = preg_replace('/[^0-9.].*$/', '', $raw);
+            if ($ver !== '' && preg_match('/^[0-9]+(\.[0-9]+)*$/', $ver)) {
+                $cached = $ver;
+                return $cached;
+            }
+        }
+    }
+
+    $cached = '';
+    return $cached;
+}
+
+/**
+ * Render a colored "NEW" badge if the feature was introduced in the current
+ * release, OR in any intermediate release skipped during a multi-version upgrade
+ * (prev < intro <= cur, e.g. upgrading 6.0.10 -> 6.0.12 keeps 6.0.11 & 6.0.12
+ * badges visible until the next version upgrade).
+ */
+function mw_new_badge($introducedVersion, $extraClass = '')
 {
     $cur = preg_replace('/[^0-9.].*$/', '', (string)mailwatch_version());
     $intro = preg_replace('/[^0-9.].*$/', '', (string)$introducedVersion);
-    if ($cur === '' || $intro === '' || $cur !== $intro) {
+    if ($cur === '' || $intro === '') {
         return '';
     }
-    return '<span class="mw-menu-badge-new" title="New in EFA-NG ' . htmlspecialchars($intro, ENT_QUOTES, 'UTF-8') . '">NEW</span>';
+
+    $prev = mw_previous_version();
+    if ($prev !== '' && version_compare($prev, $cur, '<')) {
+        $isNew = version_compare($intro, $prev, '>') && version_compare($intro, $cur, '<=');
+    } else {
+        $isNew = version_compare($intro, $cur, '==');
+    }
+
+    if (!$isNew) {
+        return '';
+    }
+
+    $cls = 'mw-menu-badge-new' . ($extraClass !== '' ? ' ' . htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8') : '');
+    return '<span class="' . $cls . '" title="New in EFA-NG ' . htmlspecialchars($intro, ENT_QUOTES, 'UTF-8') . '">NEW</span>';
+}
+
+/**
+ * Render a "NEW" badge on a top-level navigation section when any child feature
+ * in that section is new for the current installation/upgrade range.
+ */
+function mw_section_new_badge(array $childVersions, $extraClass = 'mw-nav-badge-new')
+{
+    $matched = [];
+    foreach ($childVersions as $ver) {
+        if (mw_new_badge($ver, $extraClass) !== '') {
+            $matched[] = preg_replace('/[^0-9.].*$/', '', (string)$ver);
+        }
+    }
+    if (empty($matched)) {
+        return '';
+    }
+    $matched = array_values(array_unique($matched));
+    usort($matched, 'version_compare');
+    $cls = 'mw-menu-badge-new' . ($extraClass !== '' ? ' ' . htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8') : '');
+    return '<span class="' . $cls . '" title="New in EFA-NG ' . htmlspecialchars(implode(', ', $matched), ENT_QUOTES, 'UTF-8') . '">NEW</span>';
+}
+
+/**
+ * Build a CSRF-protected drill-down URL that adds a report filter and opens
+ * the target report (default: rep_message_listing.php).
+ */
+function mw_drilldown_url($column, $operator, $value, $returnTo = 'rep_message_listing.php')
+{
+    $tok = (string)($_SESSION['token'] ?? '');
+    return 'reports.php?token=' . urlencode($tok)
+        . '&amp;action=drilldown'
+        . '&amp;col=' . urlencode((string)$column)
+        . '&amp;op=' . urlencode((string)$operator)
+        . '&amp;val=' . urlencode((string)$value)
+        . '&amp;return_to=' . urlencode((string)$returnTo);
 }
 
 function mailwatch_full_version()
@@ -1369,14 +1457,24 @@ function printNavBar()
     if (!DISTRIBUTED_SETUP) {
         $nav['quarantine.php'] = ['title' => __('quarantine03'), 'icon' => mw_icon('quarantine', 'nav-icon', 15)];
     }
-    $nav['reports.php'] = ['title' => __('reports03'), 'icon' => mw_icon('reports', 'nav-icon', 15)];
+    $reportsNewVersions = (true === get_conf_truefalse('UseSpamAssassin')) ? ['6.0.11', '6.0.12'] : ['6.0.12'];
+    $nav['reports.php'] = [
+        'title' => __('reports03'),
+        'icon' => mw_icon('reports', 'nav-icon', 15),
+        'badge' => mw_section_new_badge($reportsNewVersions),
+    ];
 
     // If non-admin user, provide docs and tools links in main row
     if ('A' !== ($_SESSION['user_type'] ?? '')) {
         if (SHOW_DOC === true) {
             $nav['docs.php'] = ['title' => __('documentation03'), 'icon' => mw_icon('book', 'nav-icon', 15)];
         }
-        $nav['other.php'] = ['title' => __('toolslinks03'), 'icon' => mw_icon('tools', 'nav-icon', 15)];
+        $nonAdminToolsNew = ('D' === ($_SESSION['user_type'] ?? '')) ? ['6.0.10'] : [];
+        $nav['other.php'] = [
+            'title' => __('toolslinks03'),
+            'icon' => mw_icon('tools', 'nav-icon', 15),
+            'badge' => mw_section_new_badge($nonAdminToolsNew),
+        ];
     }
 
     $rawUsername = $_SESSION['myusername'] ?? 'User';
@@ -1403,13 +1501,14 @@ function printNavBar()
         $desc = is_array($item) ? $item['title'] : $item;
         $icon = is_array($item) && isset($item['icon']) ? $item['icon'] . ' ' : '';
         $extraClass = is_array($item) && isset($item['class']) ? ' ' . $item['class'] : '';
+        $navBadge = is_array($item) && !empty($item['badge']) ? $item['badge'] : '';
 
         $active_url = MAILWATCH_HOME . '/' . $url;
         $isActive = ($_SERVER['SCRIPT_FILENAME'] === $active_url);
         $liClass = ($isActive ? 'active' : '') . $extraClass;
         $liClassAttr = !empty(trim($liClass)) ? ' class="' . trim($liClass) . '"' : '';
 
-        echo "<li{$liClassAttr}><a href=\"$url\">{$icon}<span class=\"nav-text\">$desc</span></a></li>\n";
+        echo "<li{$liClassAttr}><a href=\"$url\">{$icon}<span class=\"nav-text\">$desc</span>{$navBadge}</a></li>\n";
     }
 
     // Flexible spacer to push User and Settings controls to the right (LibreNMS style)
@@ -1459,13 +1558,19 @@ function printNavBar()
 
     // 3. Global Settings Gear Dropdown (LibreNMS style for Admins)
     if ('A' === ($_SESSION['user_type'] ?? '')) {
-        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dmarc_analyzer.php', 'sasl.php'];
+        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php'];
         $currScript = basename($_SERVER['SCRIPT_FILENAME']);
         $isGearActive = in_array($currScript, $adminPages, true);
+        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12'];
+        $gearNewBadge = mw_section_new_badge($adminToolsNewVersions, 'mw-nav-badge-new');
+        $toolsDropdownNewBadge = mw_section_new_badge($adminToolsNewVersions, '');
 
         echo '<li class="nav-item nav-gear-dropdown' . ($isGearActive ? ' active' : '') . '" id="navGearDropdown">' . "\n";
         echo '  <button type="button" class="nav-gear-toggle" onclick="toggleNavDropdown(\'navGearMenu\')" title="Global Administration">' . "\n";
         echo '    <span class="nav-gear-icon">' . mw_icon('gear', '', 17) . '</span>' . "\n";
+        if ($gearNewBadge !== '') {
+            echo '    ' . $gearNewBadge . "\n";
+        }
         echo '    <span class="nav-caret">' . mw_icon('caret', '', 10) . '</span>' . "\n";
         echo '  </button>' . "\n";
         echo '  <div class="nav-dropdown-menu dropdown-menu-wide" id="navGearMenu">' . "\n";
@@ -1549,7 +1654,7 @@ function printNavBar()
         echo '    <a href="other.php" class="dropdown-item dropdown-item-link' . ('other.php' === $currScript ? ' active' : '') . '">' . "\n";
         echo '      <span class="dropdown-icon">' . mw_icon('tools', '', 16) . '</span>' . "\n";
         echo '      <div class="dropdown-item-text">' . "\n";
-        echo '        <div class="dropdown-item-title">' . __('toolslinks10') . '</div>' . "\n";
+        echo '        <div class="dropdown-item-title" style="display:flex; align-items:center; gap:6px;"><span>' . __('toolslinks10') . '</span>' . $toolsDropdownNewBadge . '</div>' . "\n";
         echo '        <div class="dropdown-item-sub">All administrative tools and links</div>' . "\n";
         echo '      </div>' . "\n";
         echo '    </a>' . "\n";

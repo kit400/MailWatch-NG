@@ -7024,6 +7024,14 @@ svg.mw-svg-bell path {
     flex-shrink: 0;
 }
 
+.mw-nav-badge-new {
+    margin-left: 5px;
+    padding: 1px 5px;
+    font-size: 9px;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
 
 
 

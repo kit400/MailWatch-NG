@@ -317,6 +317,39 @@ class Filter
         $html .= '    </div>' . "\n";
 
         $html .= '    <div class="filter-bar-right">' . "\n";
+        // Quick Date Range Presets (Today, 7d, 30d, 90d, All)
+        $activeQuickDate = 'all';
+        $todayStr = date('Y-m-d');
+        $d7Str = date('Y-m-d', strtotime('-6 days'));
+        $d30Str = date('Y-m-d', strtotime('-29 days'));
+        $d90Str = date('Y-m-d', strtotime('-89 days'));
+        foreach ($this->item as $it) {
+            if (isset($it[0], $it[1], $it[2]) && $it[0] === 'date' && in_array($it[1], ['>=', '='], true)) {
+                $dv = trim(stripslashes((string)$it[2]));
+                if ($dv === $todayStr) {
+                    $activeQuickDate = '1';
+                } elseif ($dv === $d7Str) {
+                    $activeQuickDate = '7';
+                } elseif ($dv === $d30Str) {
+                    $activeQuickDate = '30';
+                } elseif ($dv === $d90Str) {
+                    $activeQuickDate = '90';
+                } else {
+                    $activeQuickDate = 'custom';
+                }
+            }
+        }
+        $html .= '      <div class="filter-quick-dates" style="display:inline-flex; align-items:center; gap:2px; background:var(--bg-subtle,#f1f5f9); padding:2px; border-radius:6px; border:1px solid var(--border-color,#e2e8f0);" title="Quick Date Range">' . "\n";
+        $qdPresets = ['1' => 'Today', '7' => '7d', '30' => '30d', '90' => '90d', 'all' => 'All'];
+        foreach ($qdPresets as $qdKey => $qdLabel) {
+            $isAct = ($activeQuickDate === $qdKey);
+            $qdUrl = 'reports.php?token=' . $tokenStr . '&amp;action=quick_date&amp;days=' . $qdKey . $returnToParam;
+            $qdStyle = $isAct
+                ? 'background:#2563eb; color:#ffffff; font-weight:700;'
+                : 'color:var(--text-muted,#475569); font-weight:600;';
+            $html .= '        <a href="' . $qdUrl . '" style="text-decoration:none; padding:3px 7px; border-radius:4px; font-size:11px; line-height:1.2; ' . $qdStyle . '">' . $qdLabel . '</a>' . "\n";
+        }
+        $html .= '      </div>' . "\n";
         $html .= '      <button type="button" class="filter-bar-toggle-btn" id="filterCollapseToggleBtn" onclick="toggleFilterBuilderForm()" title="' . __('addfilter09') . '">' . "\n";
         $html .= '        <span class="btn-icon">➕</span> <span class="btn-text">' . __('addfilter09') . '</span> <span class="toggle-arrow" id="filterCollapseArrow">▾</span>' . "\n";
         $html .= '      </button>' . "\n";
@@ -398,8 +431,10 @@ class Filter
         $this->AddReport('rep_previous_day.php', __('messhours14', false) ?: 'Total Mail by Hour');
         $this->AddReport('rep_top_mail_relays.php', __('topmailrelay14', false) ?: 'Top Mail Relays');
         $this->AddReport('rep_top_countries.php', __('topcountries14', false) ?: 'Top Countries');
-        $this->AddReport('rep_top_viruses.php', __('topvirus14', false) ?: 'Top Viruses');
-        $this->AddReport('rep_viruses.php', __('virusrepor14', false) ?: 'Virus Report');
+        $this->AddReport('rep_top_viruses.php', __('topvirus14', false) ?: 'Top Viruses', false, '6.0.12');
+        $this->AddReport('rep_viruses.php', __('virusrepor14', false) ?: 'Virus Report', false, '6.0.12');
+        $this->AddReport('rep_auth_stats.php', __('authstats14', false) ?: 'SPF / DKIM / DMARC Authentication', false, '6.0.12');
+        $this->AddReport('rep_quarantine_fp.php', __('quarantinefp14', false) ?: 'Quarantine & False Positives', false, '6.0.12');
         $this->AddReport('rep_top_senders_by_quantity.php', __('topsendersqt14', false) ?: 'Top Senders by Quantity');
         $this->AddReport('rep_top_senders_by_volume.php', __('topsendersvol14', false) ?: 'Top Senders by Volume');
         $this->AddReport('rep_top_recipients_by_quantity.php', __('toprecipqt14', false) ?: 'Top Recipients by Quantity');
@@ -411,14 +446,15 @@ class Filter
         $this->AddReport('rep_top_tlds.php', __('toptlds14', false) ?: 'Top TLDs (1st Level Domains)');
 
         if (true === get_conf_truefalse('UseSpamAssassin')) {
-            $this->AddReport('rep_sa_score_dist.php', __('assassinscoredist14', false) ?: 'SpamAssassin Score Distribution');
+            $this->AddReport('rep_sa_score_dist.php', __('assassinscoredist14', false) ?: 'SpamAssassin Score Distribution', false, '6.0.12');
             $this->AddReport('rep_sa_rule_hits.php', __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', false, '6.0.11');
+            $this->AddReport('rep_bayes_stats.php', __('bayesstats14', false) ?: 'Bayes & Learning Health', false, '6.0.12');
             $this->AddReport('rep_dcc_stats.php', __('dccstats14', false) ?: 'DCC & Digest Statistics', false, '6.0.11');
             $this->AddReport('rep_dnsbl_stats.php', __('dnsblstats14', false) ?: 'DNSBL / RBL Effectiveness', false, '6.0.11');
         }
         if (true === get_conf_truefalse('MCPChecks')) {
             $this->AddReport('rep_mcp_score_dist.php', __('mcpscoredist14', false) ?: 'MCP Score Distribution');
-            $this->AddReport('rep_mcp_rule_hits.php', __('mcprulehit14', false) ?: 'MCP Rule Hits');
+            $this->AddReport('rep_mcp_rule_hits.php', __('mcprulehit14', false) ?: 'MCP Rule Hits', false, '6.0.12');
         }
         if (isset($_SESSION['user_type']) && 'A' === $_SESSION['user_type']) {
             $this->AddReport('rep_audit_log.php', __('auditlog14', false) ?: 'Audit Log', true);
@@ -472,8 +508,10 @@ class Filter
                 'title' => __('security14', false) ?: 'Security & Threat Rules',
                 'icon' => '🛡️',
                 'items' => [
-                    ['url' => 'rep_viruses.php', 'title' => __('virusrepor14', false) ?: 'Virus Report', 'icon' => '🦠'],
-                    ['url' => 'rep_top_viruses.php', 'title' => __('topvirus14', false) ?: 'Top Viruses', 'icon' => '☣️'],
+                    ['url' => 'rep_auth_stats.php', 'title' => __('authstats14', false) ?: 'SPF / DKIM / DMARC Auth', 'icon' => '🔐', 'new_in' => '6.0.12'],
+                    ['url' => 'rep_quarantine_fp.php', 'title' => __('quarantinefp14', false) ?: 'Quarantine & False Positives', 'icon' => '⚖️', 'new_in' => '6.0.12'],
+                    ['url' => 'rep_viruses.php', 'title' => __('virusrepor14', false) ?: 'Virus Report', 'icon' => '🦠', 'new_in' => '6.0.12'],
+                    ['url' => 'rep_top_viruses.php', 'title' => __('topvirus14', false) ?: 'Top Viruses', 'icon' => '☣️', 'new_in' => '6.0.12'],
                 ],
             ],
             'logs' => [
@@ -486,14 +524,15 @@ class Filter
         ];
 
         if (true === get_conf_truefalse('UseSpamAssassin')) {
-            $categories['security']['items'][] = ['url' => 'rep_sa_score_dist.php', 'title' => __('assassinscoredist14', false) ?: 'SpamAssassin Scores', 'icon' => '🎯'];
+            $categories['security']['items'][] = ['url' => 'rep_sa_score_dist.php', 'title' => __('assassinscoredist14', false) ?: 'SpamAssassin Scores', 'icon' => '🎯', 'new_in' => '6.0.12'];
             $categories['security']['items'][] = ['url' => 'rep_sa_rule_hits.php', 'title' => __('assassinrulhit14', false) ?: 'SpamAssassin Rule Hits', 'icon' => '⚡', 'new_in' => '6.0.11'];
+            $categories['security']['items'][] = ['url' => 'rep_bayes_stats.php', 'title' => __('bayesstats14', false) ?: 'Bayes & Learning Health', 'icon' => '🧠', 'new_in' => '6.0.12'];
             $categories['security']['items'][] = ['url' => 'rep_dcc_stats.php', 'title' => __('dccstats14', false) ?: 'DCC & Digest Statistics', 'icon' => '🧪', 'new_in' => '6.0.11'];
             $categories['security']['items'][] = ['url' => 'rep_dnsbl_stats.php', 'title' => __('dnsblstats14', false) ?: 'DNSBL / RBL Effectiveness', 'icon' => '🌐', 'new_in' => '6.0.11'];
         }
         if (true === get_conf_truefalse('MCPChecks')) {
             $categories['security']['items'][] = ['url' => 'rep_mcp_score_dist.php', 'title' => __('mcpscoredist14', false) ?: 'MCP Scores', 'icon' => '🔒'];
-            $categories['security']['items'][] = ['url' => 'rep_mcp_rule_hits.php', 'title' => __('mcprulehit14', false) ?: 'MCP Rule Hits', 'icon' => '🚨'];
+            $categories['security']['items'][] = ['url' => 'rep_mcp_rule_hits.php', 'title' => __('mcprulehit14', false) ?: 'MCP Rule Hits', 'icon' => '🚨', 'new_in' => '6.0.12'];
         }
         if (isset($_SESSION['user_type']) && 'A' === $_SESSION['user_type']) {
             $categories['logs']['items'][] = ['url' => 'rep_audit_log.php' . ($token ? '?token=' . $token : ''), 'title' => __('auditlog14', false) ?: 'Audit Log', 'icon' => '📋'];
@@ -710,6 +749,15 @@ WHERE
             } elseif (strpos($url, 'sender') !== false || strpos($url, 'recipient') !== false || strpos($url, 'relay') !== false) {
                 $icon = '👥';
                 $badge = 'Statistics';
+            } elseif (strpos($url, 'auth_stats') !== false) {
+                $icon = '🔐';
+                $badge = 'Auth';
+            } elseif (strpos($url, 'quarantine_fp') !== false) {
+                $icon = '⚖️';
+                $badge = 'Quality / FP';
+            } elseif (strpos($url, 'bayes_stats') !== false) {
+                $icon = '🧠';
+                $badge = 'Bayes';
             } elseif (strpos($url, 'dnsbl_') !== false) {
                 $icon = '🌐';
                 $badge = 'DNSBL / RBL';

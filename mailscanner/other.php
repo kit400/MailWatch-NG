@@ -59,6 +59,13 @@ $isAdmin = ('A' === $userType);
         </a>
       </li>
       <li>
+        <a href="dcc.php">
+          <span class="tool-item-icon"><?php echo mw_icon('shield', '', 16); ?></span>
+          <span><?php echo (__('dccmanagement10', false) ?: 'DCC Management'); ?></span>
+          <?php echo mw_new_badge('6.0.12'); ?>
+        </a>
+      </li>
+      <li>
         <a href="sasl.php">
           <span class="tool-item-icon"><?php echo mw_icon('lock', '', 16); ?></span>
           <span><?php echo (__('saslmanagement10', false) ?: 'SASL Authentication &amp; Users'); ?></span>
