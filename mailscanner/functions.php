@@ -1562,10 +1562,10 @@ function printNavBar()
 
     // 3. Global Settings Gear Dropdown (LibreNMS style for Admins)
     if ('A' === ($_SESSION['user_type'] ?? '')) {
-        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php'];
+        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php', 'threat_intel.php'];
         $currScript = basename($_SERVER['SCRIPT_FILENAME']);
         $isGearActive = in_array($currScript, $adminPages, true);
-        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13'];
+        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13', '6.1.0'];
         $gearNewBadge = mw_section_new_badge($adminToolsNewVersions, 'mw-nav-badge-new');
         $toolsDropdownNewBadge = mw_section_new_badge($adminToolsNewVersions, '');
 

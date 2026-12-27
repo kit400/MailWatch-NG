@@ -66,6 +66,13 @@ $isAdmin = ('A' === $userType);
         </a>
       </li>
       <li>
+        <a href="threat_intel.php">
+          <span class="tool-item-icon"><?php echo mw_icon('globe', '', 16); ?></span>
+          <span><?php echo (__('threatintel10', false) ?: 'Community Threat Intelligence'); ?></span>
+          <?php echo mw_new_badge('6.1.0'); ?>
+        </a>
+      </li>
+      <li>
         <a href="sasl.php">
           <span class="tool-item-icon"><?php echo mw_icon('lock', '', 16); ?></span>
           <span><?php echo (__('saslmanagement10', false) ?: 'SASL Authentication &amp; Users'); ?></span>
