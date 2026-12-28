@@ -1614,10 +1614,10 @@ function printNavBar()
 
     // 3. Global Settings Gear Dropdown (LibreNMS style for Admins)
     if ('A' === ($_SESSION['user_type'] ?? '')) {
-        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php', 'threat_intel.php'];
+        $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'alerts.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php', 'threat_intel.php'];
         $currScript = basename($_SERVER['SCRIPT_FILENAME']);
         $isGearActive = in_array($currScript, $adminPages, true);
-        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13', '6.1.0'];
+        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13', '6.1.0', '6.2.0'];
         $gearNewBadge = mw_section_new_badge($adminToolsNewVersions, 'mw-nav-badge-new');
         $toolsDropdownNewBadge = mw_section_new_badge($adminToolsNewVersions, '');
 
@@ -1650,6 +1650,13 @@ function printNavBar()
         echo '      <div class="dropdown-item-text">' . "\n";
         echo '        <div class="dropdown-item-title">' . __('notifications10') . '</div>' . "\n";
         echo '        <div class="dropdown-item-sub">Broadcast announcements &amp; alerts</div>' . "\n";
+        echo '      </div>' . "\n";
+        echo '    </a>' . "\n";
+        echo '    <a href="alerts.php" class="dropdown-item' . ('alerts.php' === $currScript ? ' active' : '') . '">' . "\n";
+        echo '      <span class="dropdown-icon">' . mw_icon('shield', '', 16) . '</span>' . "\n";
+        echo '      <div class="dropdown-item-text">' . "\n";
+        echo '        <div class="dropdown-item-title">' . (__('adminalerts10', false) ?: 'Admin Alerts &amp; Monitor') . mw_new_badge('6.2.0') . '</div>' . "\n";
+        echo '        <div class="dropdown-item-sub">Telegram, Webhook &amp; Email health alerts</div>' . "\n";
         echo '      </div>' . "\n";
         echo '    </a>' . "\n";
         echo '    <div class="dropdown-divider"></div>' . "\n";

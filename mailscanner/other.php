@@ -85,6 +85,13 @@ $isAdmin = ('A' === $userType);
           <span><?php echo (__('notifications10', false) ?: 'System Notifications &amp; Broadcast'); ?></span>
         </a>
       </li>
+      <li>
+        <a href="alerts.php">
+          <span class="tool-item-icon"><?php echo mw_icon('broadcast', '', 16); ?></span>
+          <span><?php echo (__('adminalerts10', false) ?: 'Admin Alerts &amp; Health Monitor'); ?></span>
+          <?php echo mw_new_badge('6.2.0'); ?>
+        </a>
+      </li>
 
       <?php
       if (preg_match('/sophos/i', $virusScanner)) {
