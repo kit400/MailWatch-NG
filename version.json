@@ -1,9 +1,9 @@
 {
-  "version": "6.1.0",
+  "version": "6.2.0",
   "name": "EFA-NG / MailWatch-NG",
-  "release_date": "2026-12-28",
-  "title": "EFA-NG 6.1.0 Released",
-  "short_description": "EFA-NG Community Threat Intelligence Network: Ed25519-signed Zero-PII shared spam reputation feed, SpamAssassin plugin (EFA_COMM_MED/HIGH/CRIT), MailWatch-NG admin UI with Payload Preview & IP Lookup, new CTI Effectiveness Report with ECharts & clickable IP drill-down, live CTI badges in Message Detail, and public portal dashboard.",
+  "release_date": "2026-12-29",
+  "title": "EFA-NG 6.2.0 Released",
+  "short_description": "Proactive Admin Alerting & Health Monitor: Telegram Bot, Webhook (Slack/Discord/Teams/HMAC JSON), and Email alerts for critical services (incl. dccifd), Postfix queue backlog, TLS certificate expiration, spam/virus storms, disk usage, and new EFA-NG releases — with deduplication, cooldowns, RESOLVED recovery notices, MailWatch-NG Admin UI, and eFa-Configure menu.",
   "changelog_url": "https://efa-ng.space.ua/docs/08-changelog",
   "upgrade_command": "dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd",
   "instructions": "Option 1 (Interactive CLI Console): Run 'eFa-Configure' via SSH and select '13) Update System & Packages'. Option 2 (Direct Shell Command): dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd"
