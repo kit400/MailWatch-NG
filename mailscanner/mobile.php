@@ -194,6 +194,7 @@ function mob_format_row_card(array $r, string $userType): array
     $isVirus = ((int)$r['virusinfected'] > 0) || ((int)$r['nameinfected'] > 0) || ((int)$r['otherinfected'] > 0);
     $isHighSpam = ((int)$r['ishighspam'] > 0);
     $isSpam = ((int)$r['isspam'] > 0);
+    $isBlacklisted = ((int)($r['spamblacklisted'] ?? 0) > 0);
     $isQuar = ((int)$r['quarantined'] === 1);
     $isReleased = ((int)$r['released'] === 1);
 
@@ -209,6 +210,9 @@ function mob_format_row_card(array $r, string $userType): array
     } elseif ($isSpam) {
         $status = 'spam';
         $statusLabel = 'SPAM';
+    } elseif ($isBlacklisted) {
+        $status = 'highspam';
+        $statusLabel = 'BLOCKED';
     } else {
         $status = 'clean';
         $statusLabel = 'CLEAN';
@@ -244,15 +248,17 @@ if (isset($_GET['api']) && $_GET['api'] === '1') {
         $action = (string)($_GET['action'] ?? 'list');
 
         if ($action === 'list') {
-            $filterMode = (string)($_GET['filter'] ?? 'all');
+            $filterMode = (string)($_GET['filter'] ?? 'blocked');
             $limit = max(10, min(100, (int)($_GET['limit'] ?? 10)));
             $search = trim((string)($_GET['q'] ?? ''));
 
+            $blockedCond = '(isspam > 0 OR ishighspam > 0 OR virusinfected > 0 OR nameinfected > 0 OR otherinfected > 0 OR spamblacklisted > 0)';
+
             $where = ["({$globalFilter})"];
-            if ($filterMode === 'quarantine') {
-                $where[] = 'quarantined = 1 AND released = 0';
+            if ($filterMode === 'blocked' || $filterMode === 'quarantine') {
+                $where[] = "{$blockedCond} AND released = 0";
             } elseif ($filterMode === 'clean') {
-                $where[] = 'isspam = 0 AND ishighspam = 0 AND virusinfected = 0 AND nameinfected = 0 AND otherinfected = 0';
+                $where[] = 'isspam = 0 AND ishighspam = 0 AND virusinfected = 0 AND nameinfected = 0 AND otherinfected = 0 AND spamblacklisted = 0';
             } elseif ($filterMode === 'released') {
                 $where[] = 'released = 1';
             }
@@ -266,7 +272,7 @@ if (isset($_GET['api']) && $_GET['api'] === '1') {
                 SELECT
                     id, date, time, clientip, from_address, to_address,
                     subject, size, sascore, isspam, ishighspam,
-                    virusinfected, nameinfected, otherinfected,
+                    virusinfected, nameinfected, otherinfected, spamblacklisted,
                     quarantined, released, salearn
                 FROM maillog
                 WHERE {$whereSql}
@@ -285,7 +291,7 @@ if (isset($_GET['api']) && $_GET['api'] === '1') {
             $cntSql = "
                 SELECT
                     COUNT(*) AS today_total,
-                    SUM(CASE WHEN quarantined = 1 AND released = 0 THEN 1 ELSE 0 END) AS today_quar,
+                    SUM(CASE WHEN {$blockedCond} AND released = 0 THEN 1 ELSE 0 END) AS today_quar,
                     SUM(CASE WHEN isspam > 0 OR ishighspam > 0 THEN 1 ELSE 0 END) AS today_spam,
                     SUM(CASE WHEN virusinfected > 0 THEN 1 ELSE 0 END) AS today_virus
                 FROM maillog
@@ -820,7 +826,7 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
       </div>
       <div class="m-hs-chip">
         <div class="m-hs-val" id="hsQuar">—</div>
-        <div class="m-hs-lbl">Quar. 24h</div>
+        <div class="m-hs-lbl">Blocked 24h</div>
       </div>
     </div>
     <?php endif; ?>
@@ -831,14 +837,14 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
     </div>
 
     <div class="m-chips" id="filterChips">
-      <button type="button" class="m-chip active" data-filter="all" onclick="setFilter('all')">Last 10</button>
-      <button type="button" class="m-chip" data-filter="quarantine" onclick="setFilter('quarantine')">Quarantined</button>
+      <button type="button" class="m-chip active" data-filter="blocked" onclick="setFilter('blocked')">Blocked</button>
+      <button type="button" class="m-chip" data-filter="all" onclick="setFilter('all')">All (Last 10)</button>
       <button type="button" class="m-chip" data-filter="clean" onclick="setFilter('clean')">Clean</button>
       <button type="button" class="m-chip" data-filter="released" onclick="setFilter('released')">Released</button>
     </div>
 
     <div id="mailList" class="m-card-list">
-      <div class="m-empty">Loading recent emails...</div>
+      <div class="m-empty">Loading blocked emails...</div>
     </div>
 
     <button type="button" id="loadMoreBtn" class="m-load-more" style="display:none;" onclick="loadMore()">Load 10 More Emails</button>
@@ -901,7 +907,7 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
       <div class="m-kv"><strong>User:</strong> <?php echo htmlspecialchars($username); ?> (<?php echo htmlspecialchars($roleLabel); ?>)</div>
       <div class="m-kv"><strong>Version:</strong> EFA-NG / MailWatch <?php echo htmlspecialchars(mailwatch_version()); ?></div>
       <div class="m-actions-grid" style="margin-top:12px;">
-        <a href="status.php" class="m-act-btn m-act-blue">Full Desktop UI</a>
+        <a href="status.php" class="m-act-btn m-act-blue" onclick="switchToDesktop(event)">Full Desktop UI</a>
         <a href="logout.php" class="m-act-btn m-act-danger">Logout</a>
       </div>
     </div>
@@ -911,13 +917,13 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 
 <!-- Bottom Navigation -->
 <nav class="m-bottom-nav">
-  <button type="button" class="m-nav-btn active" id="navMail" onclick="switchTab('mail')">
-    <span class="m-nav-icon">📥</span>
-    <span>Mail</span>
-  </button>
-  <button type="button" class="m-nav-btn" id="navQuar" onclick="switchTab('quarantine')">
+  <button type="button" class="m-nav-btn active" id="navQuar" onclick="switchTab('blocked')">
     <span class="m-nav-icon">🛡️</span>
-    <span>Quarantine</span>
+    <span>Blocked</span>
+  </button>
+  <button type="button" class="m-nav-btn" id="navMail" onclick="switchTab('mail')">
+    <span class="m-nav-icon">📥</span>
+    <span>All Mail</span>
   </button>
   <?php if ($isAdmin): ?>
   <button type="button" class="m-nav-btn" id="navHealth" onclick="switchTab('health')">
@@ -958,8 +964,8 @@ const CFG = {
 };
 
 let state = {
-  tab: 'mail',
-  filter: 'all',
+  tab: 'blocked',
+  filter: 'blocked',
   limit: 10,
   items: []
 };
@@ -993,7 +999,15 @@ function toggleTheme() {
 
 function setPreferMobile(val) {
   document.cookie = 'mw_prefer_mobile=' + (val ? '1' : '0') + '; path=/; max-age=' + (86400 * 365) + '; SameSite=Lax';
+  document.cookie = 'mw_view_pref=' + (val ? 'mobile' : 'desktop') + '; path=/; max-age=' + (86400 * 30) + '; SameSite=Lax';
   showToast(val ? 'Mobile View set as default on this device' : 'Desktop View restored as default');
+}
+
+function switchToDesktop(e) {
+  if (e) e.preventDefault();
+  document.cookie = 'mw_view_pref=desktop; path=/; max-age=' + (86400 * 30) + '; SameSite=Lax';
+  document.cookie = 'mw_prefer_mobile=0; path=/; max-age=' + (86400 * 365) + '; SameSite=Lax';
+  window.location.href = 'status.php';
 }
 
 function switchTab(tab) {
@@ -1001,10 +1015,11 @@ function switchTab(tab) {
   document.querySelectorAll('.m-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.remove('active'));
 
-  if (tab === 'mail' || tab === 'quarantine') {
+  if (tab === 'mail' || tab === 'blocked' || tab === 'quarantine') {
+    const isBlocked = (tab === 'blocked' || tab === 'quarantine');
     document.getElementById('panelMail').classList.add('active');
-    document.getElementById(tab === 'quarantine' ? 'navQuar' : 'navMail').classList.add('active');
-    setFilter(tab === 'quarantine' ? 'quarantine' : 'all', false);
+    document.getElementById(isBlocked ? 'navQuar' : 'navMail').classList.add('active');
+    setFilter(isBlocked ? 'blocked' : 'all', false);
   } else if (tab === 'health' && CFG.isAdmin) {
     document.getElementById('panelHealth').classList.add('active');
     document.getElementById('navHealth').classList.add('active');
@@ -1021,9 +1036,10 @@ function setFilter(f, updateNav = true) {
   document.querySelectorAll('#filterChips .m-chip').forEach(c => {
     c.classList.toggle('active', c.getAttribute('data-filter') === f);
   });
-  if (updateNav && (state.tab === 'mail' || state.tab === 'quarantine')) {
-    document.getElementById('navMail').classList.toggle('active', f !== 'quarantine');
-    document.getElementById('navQuar').classList.toggle('active', f === 'quarantine');
+  if (updateNav && (state.tab === 'mail' || state.tab === 'blocked' || state.tab === 'quarantine')) {
+    const isBlocked = (f === 'blocked' || f === 'quarantine');
+    document.getElementById('navMail').classList.toggle('active', !isBlocked);
+    document.getElementById('navQuar').classList.toggle('active', isBlocked);
   }
   reloadMail();
 }

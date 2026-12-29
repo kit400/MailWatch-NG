@@ -1739,21 +1739,87 @@ function printNavBar()
     echo '
  </ul>
  <style>
- .mw-mobile-banner { display:none; align-items:center; justify-content:space-between; gap:8px; background:#eff6ff; border-bottom:1px solid #bfdbfe; color:#1e3a8a; padding:7px 12px; font-size:12.5px; }
- .mw-mobile-banner a { background:#2563eb; color:#fff; text-decoration:none; padding:4px 10px; border-radius:6px; font-weight:700; font-size:12px; white-space:nowrap; }
- .mw-mobile-banner button { background:transparent; border:none; color:#64748b; font-size:16px; cursor:pointer; padding:0 4px; }
- @media (max-width: 768px) { .mw-mobile-banner.mw-mb-show { display:flex; } }
+ .mw-mob-prompt-backdrop {
+   display:none; position:fixed; inset:0; z-index:99999;
+   background:rgba(15,23,42,0.58); backdrop-filter:blur(2px);
+   align-items:center; justify-content:center; padding:16px;
+ }
+ .mw-mob-prompt-backdrop.mw-mp-show { display:flex; }
+ .mw-mob-prompt-card {
+   background:#ffffff; color:#0f172a; border-radius:16px; width:100%; max-width:420px;
+   padding:22px 20px 18px; box-shadow:0 20px 50px rgba(15,23,42,0.35);
+   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+   text-align:center; border:1px solid #e2e8f0;
+ }
+ .mw-mob-prompt-icon { font-size:36px; line-height:1; margin-bottom:10px; }
+ .mw-mob-prompt-title { font-size:18px; font-weight:800; margin:0 0 8px 0; color:#0f172a; }
+ .mw-mob-prompt-desc { font-size:13.5px; line-height:1.45; color:#475569; margin:0 0 16px 0; }
+ .mw-mob-prompt-actions { display:flex; gap:10px; flex-wrap:wrap; }
+ .mw-mob-prompt-btn {
+   flex:1 1 140px; padding:12px 14px; border-radius:10px; font-size:14px; font-weight:700;
+   cursor:pointer; border:none; text-decoration:none; display:inline-flex;
+   align-items:center; justify-content:center; gap:6px;
+ }
+ .mw-mob-prompt-btn-primary { background:#2563eb; color:#ffffff; }
+ .mw-mob-prompt-btn-primary:hover { background:#1d4ed8; }
+ .mw-mob-prompt-btn-secondary { background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; }
+ .mw-mob-prompt-btn-secondary:hover { background:#e2e8f0; }
+ .mw-mob-prompt-remember {
+   display:inline-flex; align-items:center; gap:7px; margin-top:14px;
+   font-size:12.5px; color:#64748b; cursor:pointer; user-select:none;
+ }
+ .mw-mob-prompt-remember input { width:16px; height:16px; accent-color:#2563eb; cursor:pointer; }
  </style>
- <div id="mwMobileBanner" class="mw-mobile-banner">
-   <span>📱 Using a phone? Try the simplified <strong>Mobile View</strong>.</span>
-   <span style="display:flex; align-items:center; gap:6px;">
-     <a href="mobile.php">Switch to Mobile</a>
-     <button type="button" onclick="try{localStorage.setItem(\'mw_hide_mobile_banner\',\'1\');}catch(e){} document.getElementById(\'mwMobileBanner\').classList.remove(\'mw-mb-show\');" title="Dismiss">&times;</button>
-   </span>
+ <div id="mwMobilePrompt" class="mw-mob-prompt-backdrop" role="dialog" aria-modal="true" aria-labelledby="mwMobPromptTitle">
+   <div class="mw-mob-prompt-card">
+     <div class="mw-mob-prompt-icon">📱</div>
+     <h3 id="mwMobPromptTitle" class="mw-mob-prompt-title">Mobile Version Available</h3>
+     <p class="mw-mob-prompt-desc">Mobile device detected. Switch to the simplified <strong>Mobile View</strong> for blocked messages &amp; 1-tap release, or stay on the full Desktop interface?</p>
+     <div class="mw-mob-prompt-actions">
+       <button type="button" class="mw-mob-prompt-btn mw-mob-prompt-btn-primary" onclick="mwMobileChoice(\'mobile\')">📱 Switch to Mobile</button>
+       <button type="button" class="mw-mob-prompt-btn mw-mob-prompt-btn-secondary" onclick="mwMobileChoice(\'desktop\')">🖥 Stay on Desktop</button>
+     </div>
+     <label class="mw-mob-prompt-remember">
+       <input type="checkbox" id="mwMobPromptRemember" checked>
+       <span>Remember my choice on this device</span>
+     </label>
+   </div>
  </div>
  <script>
+ function mwGetCookie(name) {
+   var m = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/([.$?*|{}()\\[\\]\\\\\\/+^])/g, "\\\\$1") + "=([^;]*)"));
+   return m ? decodeURIComponent(m[1]) : "";
+ }
+ function mwMobileChoice(choice) {
+   var rem = document.getElementById("mwMobPromptRemember");
+   var persist = !rem || rem.checked;
+   try {
+     if (persist) {
+       document.cookie = "mw_view_pref=" + choice + "; path=/; max-age=" + (86400 * 30) + "; SameSite=Lax";
+       document.cookie = "mw_prefer_mobile=" + (choice === "mobile" ? "1" : "0") + "; path=/; max-age=" + (86400 * 365) + "; SameSite=Lax";
+     } else {
+       sessionStorage.setItem("mw_view_pref_session", choice);
+     }
+   } catch(e) {}
+   var el = document.getElementById("mwMobilePrompt");
+   if (el) el.classList.remove("mw-mp-show");
+   if (choice === "mobile") {
+     window.location.href = "mobile.php";
+   }
+ }
  (function(){
-   try { if (localStorage.getItem("mw_hide_mobile_banner") !== "1") { var b = document.getElementById("mwMobileBanner"); if (b) b.classList.add("mw-mb-show"); } } catch(e) {}
+   try {
+     var saved = mwGetCookie("mw_view_pref") || sessionStorage.getItem("mw_view_pref_session") || "";
+     if (saved === "desktop" || saved === "mobile") return;
+     var ua = navigator.userAgent || "";
+     var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+     var isSmallViewport = !!(window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
+     var isCoarseSmall = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.screen && Math.min(window.screen.width, window.screen.height) <= 900);
+     if (isMobileUA || isSmallViewport || isCoarseSmall) {
+       var el = document.getElementById("mwMobilePrompt");
+       if (el) el.classList.add("mw-mp-show");
+     }
+   } catch(e) {}
  })();
  function toggleNavDropdown(id) {
      var target = document.getElementById(id);
