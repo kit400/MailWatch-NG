@@ -1525,7 +1525,7 @@ function printNavBar()
         if (SHOW_DOC === true) {
             $nav['docs.php'] = ['title' => __('documentation03'), 'icon' => mw_icon('book', 'nav-icon', 15)];
         }
-        $nonAdminToolsNew = ('D' === ($_SESSION['user_type'] ?? '')) ? ['6.0.10'] : [];
+        $nonAdminToolsNew = ('D' === ($_SESSION['user_type'] ?? '')) ? ['6.0.10', '6.3.0'] : ['6.3.0'];
         $nav['other.php'] = [
             'title' => __('toolslinks03'),
             'icon' => mw_icon('tools', 'nav-icon', 15),
@@ -1579,10 +1579,14 @@ function printNavBar()
 
     // 2. User Menu Dropdown (LibreNMS style)
     $isUserActive = ('user_settings.php' === basename($_SERVER['SCRIPT_FILENAME']));
+    $userMenuNewBadge = mw_section_new_badge(['6.3.0'], 'mw-nav-badge-new');
     echo '<li class="nav-item nav-user-dropdown' . ($isUserActive ? ' active' : '') . '" id="navUserDropdown">' . "\n";
     echo '  <button type="button" class="nav-user-toggle" onclick="toggleNavDropdown(\'navUserMenu\')" title="' . $displayName . '">' . "\n";
     echo '    <span class="user-avatar-slot">' . $avatarBadge . '</span>' . "\n";
     echo '    <span class="nav-user-name">' . $displayName . '</span>' . "\n";
+    if ($userMenuNewBadge !== '') {
+        echo '    ' . $userMenuNewBadge . "\n";
+    }
     echo '    <span class="nav-caret">' . mw_icon('caret', '', 10) . '</span>' . "\n";
     echo '  </button>' . "\n";
     echo '  <div class="nav-dropdown-menu nav-dropdown-user" id="navUserMenu">' . "\n";
@@ -1595,6 +1599,13 @@ function printNavBar()
     echo '      </div>' . "\n";
     echo '    </div>' . "\n";
     echo '    <div class="dropdown-divider"></div>' . "\n";
+    echo '    <a href="mobile.php" class="dropdown-item">' . "\n";
+    echo '      <span class="dropdown-icon">' . mw_icon('globe', '', 16) . '</span>' . "\n";
+    echo '      <div class="dropdown-item-text">' . "\n";
+    echo '        <div class="dropdown-item-title">Mobile View (PWA)' . mw_new_badge('6.3.0') . '</div>' . "\n";
+    echo '        <div class="dropdown-item-sub">Fast phone UI &amp; 1-tap release</div>' . "\n";
+    echo '      </div>' . "\n";
+    echo '    </a>' . "\n";
     echo '    <a href="user_settings.php" class="dropdown-item' . ($isUserActive ? ' active' : '') . '">' . "\n";
     echo '      <span class="dropdown-icon">' . mw_icon('sliders', '', 16) . '</span>' . "\n";
     echo '      <div class="dropdown-item-text">' . "\n";
@@ -1617,7 +1628,7 @@ function printNavBar()
         $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'alerts.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php', 'threat_intel.php'];
         $currScript = basename($_SERVER['SCRIPT_FILENAME']);
         $isGearActive = in_array($currScript, $adminPages, true);
-        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13', '6.1.0', '6.2.0'];
+        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13', '6.1.0', '6.2.0', '6.3.0'];
         $gearNewBadge = mw_section_new_badge($adminToolsNewVersions, 'mw-nav-badge-new');
         $toolsDropdownNewBadge = mw_section_new_badge($adminToolsNewVersions, '');
 
@@ -1727,7 +1738,23 @@ function printNavBar()
 
     echo '
  </ul>
+ <style>
+ .mw-mobile-banner { display:none; align-items:center; justify-content:space-between; gap:8px; background:#eff6ff; border-bottom:1px solid #bfdbfe; color:#1e3a8a; padding:7px 12px; font-size:12.5px; }
+ .mw-mobile-banner a { background:#2563eb; color:#fff; text-decoration:none; padding:4px 10px; border-radius:6px; font-weight:700; font-size:12px; white-space:nowrap; }
+ .mw-mobile-banner button { background:transparent; border:none; color:#64748b; font-size:16px; cursor:pointer; padding:0 4px; }
+ @media (max-width: 768px) { .mw-mobile-banner.mw-mb-show { display:flex; } }
+ </style>
+ <div id="mwMobileBanner" class="mw-mobile-banner">
+   <span>📱 Using a phone? Try the simplified <strong>Mobile View</strong>.</span>
+   <span style="display:flex; align-items:center; gap:6px;">
+     <a href="mobile.php">Switch to Mobile</a>
+     <button type="button" onclick="try{localStorage.setItem(\'mw_hide_mobile_banner\',\'1\');}catch(e){} document.getElementById(\'mwMobileBanner\').classList.remove(\'mw-mb-show\');" title="Dismiss">&times;</button>
+   </span>
+ </div>
  <script>
+ (function(){
+   try { if (localStorage.getItem("mw_hide_mobile_banner") !== "1") { var b = document.getElementById("mwMobileBanner"); if (b) b.classList.add("mw-mb-show"); } } catch(e) {}
+ })();
  function toggleNavDropdown(id) {
      var target = document.getElementById(id);
      if (!target) return;

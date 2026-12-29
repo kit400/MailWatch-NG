@@ -33,6 +33,13 @@ $isAdmin = ('A' === $userType);
           <span><?php echo __('usermgnt10'); ?></span>
         </a>
       </li>
+      <li>
+        <a href="mobile.php">
+          <span class="tool-item-icon"><?php echo mw_icon('globe', '', 16); ?></span>
+          <span><?php echo (__('mobileview10', false) ?: 'Mobile Frontend (PWA)'); ?></span>
+          <?php echo mw_new_badge('6.3.0'); ?>
+        </a>
+      </li>
 
       <?php if ($isAdmin || 'D' === $userType): ?>
       <li>

@@ -246,6 +246,8 @@ if (1 === $usercount) {
     if (isset($_SESSION['REQUEST_URI'])) {
         $redirect_url = $_SESSION['REQUEST_URI'];
         unset($_SESSION['REQUEST_URI']);
+    } elseif (!empty($_COOKIE['mw_prefer_mobile']) && '1' === $_COOKIE['mw_prefer_mobile']) {
+        $redirect_url = 'mobile.php';
     }
     header('Location: ' . str_replace('&amp;', '&', sanitizeInput($redirect_url)));
 } else {
