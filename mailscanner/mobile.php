@@ -11,6 +11,27 @@
  */
 
 require_once __DIR__ . '/functions.php';
+
+// Serve PWA manifest without requiring authentication (Apache blocks direct *.json access)
+if (isset($_GET['manifest']) && $_GET['manifest'] === '1') {
+    header('Content-Type: application/manifest+json; charset=UTF-8');
+    header('Cache-Control: public, max-age=86400');
+    echo json_encode([
+        'name' => 'EFA-NG MailWatch Mobile',
+        'short_name' => 'EFA-NG Mail',
+        'description' => 'Fast mobile quarantine triage, 1-tap email release, and gateway health monitor for EFA-NG.',
+        'start_url' => 'mobile.php',
+        'scope' => './',
+        'display' => 'standalone',
+        'background_color' => '#0f172a',
+        'theme_color' => '#1e40af',
+        'icons' => [
+            ['src' => 'images/favicon.png', 'sizes' => '192x192', 'type' => 'image/png'],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    exit;
+}
+
 require __DIR__ . '/login.function.php';
 
 $userType = (string)($_SESSION['user_type'] ?? 'U');
@@ -506,7 +527,7 @@ $tiInit = $isAdmin ? mob_read_json_file('/var/lib/httpd/efa-threatintel.status.j
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="EFA-NG Mail">
-<link rel="manifest" href="mobile_manifest.json">
+<link rel="manifest" href="mobile.php?manifest=1">
 <link rel="shortcut icon" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/favicon.png">
 <title>EFA-NG Mobile — <?php echo htmlspecialchars($fullname); ?></title>
