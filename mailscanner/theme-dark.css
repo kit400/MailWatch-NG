@@ -139,6 +139,13 @@ html[data-theme="dark"] {
   --dm-primary: #2563eb;
   --dm-primary-hover: #3b82f6;
   --dm-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  /* Standard component variables used by alerts.php, dcc.php, dnsbl.php, sasl.php */
+  --bg-card: #111827;
+  --bg-surface: #1e293b;
+  --border-color: #2d3b52;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
   color-scheme: dark;
 }
 
@@ -311,6 +318,24 @@ html[data-theme="dark"] .header-compact-bar {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
+html[data-theme="dark"] .compact-services-status {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .svc-dot.dot-up {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .svc-dot.dot-down {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #fca5a5 !important;
+}
+
 html[data-theme="dark"] .compact-brand-name,
 html[data-theme="dark"] .compact-svc-title,
 html[data-theme="dark"] .compact-svc-item,
@@ -383,23 +408,38 @@ html[data-theme="dark"] #menu.modern-light-menu > li.active > a {
   border-color: rgba(59, 130, 246, 0.45) !important;
 }
 
-/* Navbar Buttons (Bell, Theme, User, Gear) */
-html[data-theme="dark"] .nav-theme-toggle,
-html[data-theme="dark"] .nav-user-toggle,
-html[data-theme="dark"] .nav-gear-toggle,
-html[data-theme="dark"] .notif-bell-btn {
+/* Navbar Buttons (Bell, Theme, User, Gear) - match #menu specificity in style.css */
+html[data-theme="dark"] #menu .nav-theme-toggle,
+html[data-theme="dark"] #menu .nav-user-toggle,
+html[data-theme="dark"] #menu .nav-gear-toggle,
+html[data-theme="dark"] #menu .notif-bell-btn,
+html[data-theme="dark"] button.nav-theme-toggle,
+html[data-theme="dark"] button.nav-user-toggle,
+html[data-theme="dark"] button.nav-gear-toggle,
+html[data-theme="dark"] button.notif-bell-btn {
   background: var(--dm-surface-2) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
 }
 
-html[data-theme="dark"] .nav-theme-toggle:hover,
-html[data-theme="dark"] .nav-user-toggle:hover,
-html[data-theme="dark"] .nav-gear-toggle:hover,
-html[data-theme="dark"] .notif-bell-btn:hover {
+html[data-theme="dark"] #menu .nav-theme-toggle:hover,
+html[data-theme="dark"] #menu .nav-user-toggle:hover,
+html[data-theme="dark"] #menu .nav-gear-toggle:hover,
+html[data-theme="dark"] #menu .notif-bell-btn:hover,
+html[data-theme="dark"] button.nav-theme-toggle:hover,
+html[data-theme="dark"] button.nav-user-toggle:hover,
+html[data-theme="dark"] button.nav-gear-toggle:hover,
+html[data-theme="dark"] button.notif-bell-btn:hover {
   background: var(--dm-surface-3) !important;
   border-color: #475569 !important;
   color: #ffffff !important;
+}
+
+html[data-theme="dark"] #menu .notif-bell-btn.has-unread,
+html[data-theme="dark"] button.notif-bell-btn.has-unread {
+  background: rgba(37, 99, 235, 0.24) !important;
+  border-color: rgba(96, 165, 250, 0.5) !important;
+  color: #93c5fd !important;
 }
 
 /* Navbar Dropdowns */
@@ -934,15 +974,22 @@ html[data-theme="dark"] .mw-mob-prompt-btn-secondary:hover {
     rep_threat_intel, rep_top_viruses, rep_viruses, lists)
    ========================================================================== */
 html[data-theme="dark"] .al-card,
+html[data-theme="dark"] .al-header,
 html[data-theme="dark"] .al-kpi,
+html[data-theme="dark"] .al-svc-item,
 html[data-theme="dark"] .dcc-card,
+html[data-theme="dark"] .dcc-stat-box,
 html[data-theme="dark"] .dmarc-card,
+html[data-theme="dark"] .dmarc-kpi,
 html[data-theme="dark"] .dmarc-dropzone,
 html[data-theme="dark"] .dnsbl-mode-card,
+html[data-theme="dark"] .mydb-hero,
+html[data-theme="dark"] .mydb-panel,
 html[data-theme="dark"] .mydb-chart-card,
 html[data-theme="dark"] .mydb-kpi-card,
 html[data-theme="dark"] .mydb-card,
 html[data-theme="dark"] .mydb-rec-card,
+html[data-theme="dark"] .mydb-finding,
 html[data-theme="dark"] .mydb-cnf-box,
 html[data-theme="dark"] .sasl-card,
 html[data-theme="dark"] .sasl-add-box,
@@ -951,6 +998,9 @@ html[data-theme="dark"] .ti-card,
 html[data-theme="dark"] .ti-hero,
 html[data-theme="dark"] .ti-kpi-card,
 html[data-theme="dark"] .ti-mode-card,
+html[data-theme="dark"] .ti-mode-option,
+html[data-theme="dark"] .optimizer-card,
+html[data-theme="dark"] .opt-group-items,
 html[data-theme="dark"] .auth-chart-card,
 html[data-theme="dark"] .auth-kpi-card,
 html[data-theme="dark"] .bayes-chart-card,
@@ -977,6 +1027,202 @@ html[data-theme="dark"] .vir-kpi-card {
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
   box-shadow: var(--dm-shadow) !important;
+}
+
+/* Hero headings & inline dark titles on modern pages */
+html[data-theme="dark"] .ti-hero h1,
+html[data-theme="dark"] .al-header h1,
+html[data-theme="dark"] .dcc-hero h1,
+html[data-theme="dark"] .sasl-hero h1,
+html[data-theme="dark"] .dmarc-hero h1,
+html[data-theme="dark"] .mydb-hero-title,
+html[data-theme="dark"] .mydb-finding-title,
+html[data-theme="dark"] .dmarc-kpi-val,
+html[data-theme="dark"] .dcc-stat-val,
+html[data-theme="dark"] .ti-kpi-val,
+html[data-theme="dark"] .optimizer-title,
+html[data-theme="dark"] .empty-title {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .ti-hero p,
+html[data-theme="dark"] .ti-kpi-label,
+html[data-theme="dark"] .ti-kpi-sub,
+html[data-theme="dark"] .dcc-stat-label,
+html[data-theme="dark"] .dcc-stat-sub,
+html[data-theme="dark"] .mydb-finding-detail,
+html[data-theme="dark"] .optimizer-subtitle,
+html[data-theme="dark"] .opt-reason,
+html[data-theme="dark"] .dmarc-file-list {
+  color: var(--dm-muted) !important;
+}
+
+/* Privacy / Info Banners & Active Mode Option Cards */
+html[data-theme="dark"] .ti-privacy-box {
+  background: rgba(14, 116, 144, 0.16) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: #e0f2fe !important;
+}
+
+html[data-theme="dark"] .ti-mode-option:hover,
+html[data-theme="dark"] .dnsbl-mode-card:hover {
+  background: var(--dm-surface-2) !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] .ti-mode-option.is-active,
+html[data-theme="dark"] .dnsbl-mode-card.is-active {
+  background: rgba(37, 99, 235, 0.2) !important;
+  border-color: #3b82f6 !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .ti-mode-option strong,
+html[data-theme="dark"] .ti-mode-option div,
+html[data-theme="dark"] .ti-mode-option.is-active strong,
+html[data-theme="dark"] .ti-mode-option.is-active div {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .ti-mode-option .ti-mode-desc,
+html[data-theme="dark"] .ti-mode-option small {
+  color: var(--dm-text-2) !important;
+}
+
+/* MySQL Status Tabs & Findings */
+html[data-theme="dark"] .mydb-tabs-nav,
+html[data-theme="dark"] .optimizer-tabs,
+html[data-theme="dark"] .optimizer-header,
+html[data-theme="dark"] .rules-pagination-footer {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .mydb-tab-btn,
+html[data-theme="dark"] .mydb-sev-filter,
+html[data-theme="dark"] .opt-tab-btn,
+html[data-theme="dark"] .page-btn,
+html[data-theme="dark"] .dmarc-tab {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .mydb-tab-btn:hover,
+html[data-theme="dark"] .opt-tab-btn:hover,
+html[data-theme="dark"] .page-btn:hover:not(:disabled) {
+  background: var(--dm-surface-3) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .mydb-tab-btn.active,
+html[data-theme="dark"] .mydb-sev-filter.active,
+html[data-theme="dark"] .opt-tab-btn.active,
+html[data-theme="dark"] .page-btn.active,
+html[data-theme="dark"] .dmarc-tab.active {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .mydb-tab-count,
+html[data-theme="dark"] .opt-tab-badge {
+  background: var(--dm-surface-3) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .mydb-finding.sev-crit {
+  background: rgba(153, 27, 27, 0.24) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  border-left-color: #ef4444 !important;
+}
+
+html[data-theme="dark"] .mydb-finding.sev-warn {
+  background: rgba(146, 64, 14, 0.24) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  border-left-color: #f59e0b !important;
+}
+
+html[data-theme="dark"] .mydb-finding-action {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+/* Lists Table & DMARC Table */
+html[data-theme="dark"] .lists-modern-table th,
+html[data-theme="dark"] .dmarc-table th,
+html[data-theme="dark"] .al-table th {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .lists-modern-table td,
+html[data-theme="dark"] .dmarc-table td,
+html[data-theme="dark"] .al-table td {
+  border-color: var(--dm-border-subtle) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .lists-modern-table tr:hover td,
+html[data-theme="dark"] .dmarc-table tr:hover td,
+html[data-theme="dark"] .opt-item-row:hover {
+  background: var(--dm-surface-2) !important;
+}
+
+html[data-theme="dark"] .dmarc-table tr.row-fail td {
+  background: rgba(153, 27, 27, 0.24) !important;
+}
+
+html[data-theme="dark"] .dmarc-dropzone.dragover {
+  background: rgba(37, 99, 235, 0.18) !important;
+  border-color: #3b82f6 !important;
+}
+
+html[data-theme="dark"] .dmarc-file-input {
+  background: #0f172a !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .badge-scope-user {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .badge-scope-global {
+  background: rgba(14, 165, 233, 0.2) !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+  color: #7dd3fc !important;
+}
+
+html[data-theme="dark"] .badge-scope-domain {
+  background: rgba(168, 85, 247, 0.2) !important;
+  border-color: rgba(192, 132, 252, 0.4) !important;
+  color: #d8b4fe !important;
+}
+
+html[data-theme="dark"] .badge-pill.pill-allow,
+html[data-theme="dark"] .dcc-pill-ok {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-color: rgba(52, 211, 153, 0.4) !important;
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .badge-pill.pill-block,
+html[data-theme="dark"] .dcc-pill-err {
+  background: rgba(239, 68, 68, 0.22) !important;
+  border-color: rgba(248, 113, 113, 0.4) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .dcc-pill-warn {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+  color: #fde68a !important;
 }
 
 html[data-theme="dark"] .al-card h2,
