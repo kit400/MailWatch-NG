@@ -142,6 +142,7 @@ html[data-theme="dark"] {
   /* Standard component variables used by alerts.php, dcc.php, dnsbl.php, sasl.php */
   --bg-card: #111827;
   --bg-surface: #1e293b;
+  --bg-subtle: #1e293b;
   --border-color: #2d3b52;
   --text-primary: #f1f5f9;
   --text-secondary: #cbd5e1;
@@ -822,6 +823,110 @@ html[data-theme="dark"] .sidebar-submenu a {
 html[data-theme="dark"] .sidebar-submenu a:hover {
   background: var(--dm-surface-2) !important;
   color: #ffffff !important;
+}
+
+/* Active Filter Chips, Quick Date Range, Filter History, Sidebar Active & Report Stat Cards */
+html[data-theme="dark"] .filter-chip {
+  background: rgba(37, 99, 235, 0.18) !important;
+  border-color: rgba(96, 165, 250, 0.4) !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .filter-chip .chip-col {
+  color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .filter-chip .chip-op {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .filter-chip .chip-val {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .filter-chip .chip-remove:hover {
+  background: rgba(239, 68, 68, 0.25) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .filter-quick-dates {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .filter-quick-dates a {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .filter-quick-dates a:hover {
+  background: var(--dm-surface-3) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .filter-quick-dates a[style*="background:#2563eb"],
+html[data-theme="dark"] .filter-quick-dates a[style*="background: #2563eb"] {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .filter-history-bar,
+html[data-theme="dark"] .filter-history-header {
+  border-color: var(--dm-border-subtle) !important;
+}
+
+html[data-theme="dark"] .filter-history-title {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .filter-history-chip {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .history-chip-text {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .history-chip-apply {
+  background: rgba(37, 99, 235, 0.24) !important;
+  border: 1px solid rgba(96, 165, 250, 0.45) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .history-chip-apply:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .filter-history-clear-btn {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .stat-card-num,
+html[data-theme="dark"] .stat-card-range {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .stat-card-label {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .sidebar-nav-link {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .sidebar-nav-link:hover,
+html[data-theme="dark"] .sidebar-nav-item.is-active .sidebar-nav-link,
+html[data-theme="dark"] .sidebar-dropdown.active > a {
+  background: rgba(37, 99, 235, 0.22) !important;
+  color: #93c5fd !important;
+  border-color: rgba(96, 165, 250, 0.4) !important;
+}
+
+html[data-theme="dark"] .sidebar-dropdown.active > a:after {
+  color: #60a5fa !important;
 }
 
 /* ==========================================================================
