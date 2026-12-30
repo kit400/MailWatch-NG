@@ -442,6 +442,55 @@ html[data-theme="dark"] button.notif-bell-btn.has-unread {
   color: #93c5fd !important;
 }
 
+html[data-theme="dark"] #menu .nav-user-dropdown.active > .nav-user-toggle,
+html[data-theme="dark"] #menu .nav-gear-dropdown.active > .nav-gear-toggle,
+html[data-theme="dark"] #menu .nav-user-dropdown.is-open > .nav-user-toggle,
+html[data-theme="dark"] #menu .nav-gear-dropdown.is-open > .nav-gear-toggle,
+html[data-theme="dark"] #menu .nav-user-dropdown.active > button.nav-user-toggle,
+html[data-theme="dark"] #menu .nav-gear-dropdown.active > button.nav-gear-toggle,
+html[data-theme="dark"] #menu .nav-user-dropdown.is-open > button.nav-user-toggle,
+html[data-theme="dark"] #menu .nav-gear-dropdown.is-open > button.nav-gear-toggle {
+  background: var(--dm-surface-3) !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .nav-user-name,
+html[data-theme="dark"] #menu .nav-user-toggle .nav-user-name,
+html[data-theme="dark"] #menu .nav-gear-toggle .nav-gear-icon,
+html[data-theme="dark"] button.nav-gear-toggle .nav-gear-icon,
+html[data-theme="dark"] #menu .nav-gear-toggle:hover .nav-gear-icon,
+html[data-theme="dark"] #menu .nav-gear-dropdown.active > .nav-gear-toggle .nav-gear-icon,
+html[data-theme="dark"] #menu .nav-gear-dropdown.is-open > .nav-gear-toggle .nav-gear-icon,
+html[data-theme="dark"] #menu .notif-bell-btn .bell-icon,
+html[data-theme="dark"] button.notif-bell-btn .bell-icon,
+html[data-theme="dark"] #menu .nav-theme-toggle .mw-theme-btn-icon {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] #menu .notif-bell-btn.has-unread .bell-icon,
+html[data-theme="dark"] button.notif-bell-btn.has-unread .bell-icon {
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] #menu .nav-user-toggle .nav-caret,
+html[data-theme="dark"] #menu .nav-gear-toggle .nav-caret,
+html[data-theme="dark"] #menu .nav-theme-toggle .nav-caret,
+html[data-theme="dark"] button.nav-user-toggle .nav-caret,
+html[data-theme="dark"] button.nav-gear-toggle .nav-caret {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] #menu .nav-user-toggle:hover .nav-caret,
+html[data-theme="dark"] #menu .nav-gear-toggle:hover .nav-caret,
+html[data-theme="dark"] #menu .nav-theme-toggle:hover .nav-caret,
+html[data-theme="dark"] #menu .nav-user-dropdown.active > .nav-user-toggle .nav-caret,
+html[data-theme="dark"] #menu .nav-gear-dropdown.active > .nav-gear-toggle .nav-caret,
+html[data-theme="dark"] #menu .nav-user-dropdown.is-open > .nav-user-toggle .nav-caret,
+html[data-theme="dark"] #menu .nav-gear-dropdown.is-open > .nav-gear-toggle .nav-caret {
+  color: #f1f5f9 !important;
+}
+
 /* Navbar Dropdowns */
 html[data-theme="dark"] .nav-dropdown-menu {
   background: var(--dm-surface) !important;
@@ -786,10 +835,11 @@ html[data-theme="dark"] .quarantine-calendar-card,
 html[data-theme="dark"] .quarantine-day-cell,
 html[data-theme="dark"] .quarantine-date-view-header,
 html[data-theme="dark"] .dash-top-bar,
-html[data-theme="dark"] .dash-kpi-card,
 html[data-theme="dark"] .dash-widget,
+html[data-theme="dark"] .dash-widget-body,
 html[data-theme="dark"] .dash-widget-card,
 html[data-theme="dark"] .dash-modal-dialog,
+html[data-theme="dark"] .dash-modal-body,
 html[data-theme="dark"] .dash-catalog-item,
 html[data-theme="dark"] .settings-card,
 html[data-theme="dark"] .settings-card.info-card,
@@ -800,6 +850,105 @@ html[data-theme="dark"] .add-rule-card {
   background: var(--dm-surface) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .dash-kpi-card {
+  background: #162033 !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .dash-kpi-card:hover {
+  background: #1b2840 !important;
+}
+
+html[data-theme="dark"] .dash-page-title,
+html[data-theme="dark"] .dash-widget-title-text,
+html[data-theme="dark"] .dash-modal-title,
+html[data-theme="dark"] .dash-catalog-title {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .dash-kpi-title,
+html[data-theme="dark"] .dash-kpi-sub,
+html[data-theme="dark"] .dash-autorefresh-label,
+html[data-theme="dark"] .dash-drag-handle,
+html[data-theme="dark"] .dash-catalog-desc,
+html[data-theme="dark"] .dash-catalog-meta {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .dash-edit-overlay,
+html[data-theme="dark"] .dash-edit-banner,
+html[data-theme="dark"] .dash-width-selector,
+html[data-theme="dark"] .dash-countdown-badge,
+html[data-theme="dark"] .dash-progress-track {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .btn-dash-tool {
+  background: var(--dm-surface-2) !important;
+  border: 1px solid var(--dm-border) !important;
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .btn-dash-tool:hover {
+  background: var(--dm-surface-3) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .dash-range-btn {
+  background: transparent !important;
+  border: none !important;
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .dash-range-btn:hover {
+  background: var(--dm-surface-3) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .dash-range-btn.active {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] .pill-blue {
+  background: rgba(14, 165, 233, 0.2) !important;
+  color: #7dd3fc !important;
+}
+
+html[data-theme="dark"] .pill-green {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .pill-yellow {
+  background: rgba(234, 179, 8, 0.2) !important;
+  color: #fde047 !important;
+}
+
+html[data-theme="dark"] .pill-purple {
+  background: rgba(192, 38, 211, 0.22) !important;
+  color: #f0abfc !important;
+}
+
+html[data-theme="dark"] .pill-red {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .pill-orange {
+  background: rgba(249, 115, 22, 0.22) !important;
+  color: #fdba74 !important;
+}
+
+html[data-theme="dark"] .pill-teal {
+  background: rgba(20, 184, 166, 0.2) !important;
+  color: #5eead4 !important;
 }
 
 html[data-theme="dark"] .quarantine-calendar-header,
@@ -829,20 +978,17 @@ html[data-theme="dark"] .add-rule-card-header {
   color: var(--dm-text) !important;
 }
 
-html[data-theme="dark"] .dash-range-btn,
 html[data-theme="dark"] .dash-tab-btn,
 html[data-theme="dark"] .settings-nav-tabs .tab-btn {
   color: var(--dm-text-2) !important;
 }
 
-html[data-theme="dark"] .dash-range-btn.active,
 html[data-theme="dark"] .dash-width-selector button.active,
 html[data-theme="dark"] .dash-tab-btn.active,
 html[data-theme="dark"] .quarantine-day-cell:hover,
 html[data-theme="dark"] .quarantine-nav-btn:hover,
 html[data-theme="dark"] .dash-btn:hover,
 html[data-theme="dark"] .dash-order-actions button:hover,
-html[data-theme="dark"] .btn-dash-tool:hover,
 html[data-theme="dark"] .settings-nav-tabs .tab-btn:hover,
 html[data-theme="dark"] .settings-data-table tr:hover td,
 html[data-theme="dark"] .avatar-preset-label:hover,
