@@ -694,6 +694,79 @@ html[data-theme="dark"] .mw-drilldown-link:hover {
   color: #93c5fd !important;
 }
 
+/* Universal inline dark-text, progress-bar track & toolbar filter pill overrides in tables */
+html[data-theme="dark"] table a[style*="color:#0f172a"],
+html[data-theme="dark"] table a[style*="color: #0f172a"],
+html[data-theme="dark"] table a[style*="color:#1e293b"],
+html[data-theme="dark"] table a[style*="color: #1e293b"],
+html[data-theme="dark"] table a[style*="color:#334155"],
+html[data-theme="dark"] table a[style*="color: #334155"],
+html[data-theme="dark"] table span[style*="color:#0f172a"],
+html[data-theme="dark"] table span[style*="color: #0f172a"],
+html[data-theme="dark"] table span[style*="color:#1e293b"],
+html[data-theme="dark"] table span[style*="color: #1e293b"],
+html[data-theme="dark"] table span[style*="color:#334155"],
+html[data-theme="dark"] table span[style*="color: #334155"],
+html[data-theme="dark"] table td[style*="color:#0f172a"],
+html[data-theme="dark"] table td[style*="color: #0f172a"],
+html[data-theme="dark"] table td[style*="color:#1e293b"],
+html[data-theme="dark"] table td[style*="color: #1e293b"],
+html[data-theme="dark"] table td[style*="color:#334155"],
+html[data-theme="dark"] table td[style*="color: #334155"] {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] table a[style*="color:#0f172a"]:hover,
+html[data-theme="dark"] table a[style*="color: #0f172a"]:hover,
+html[data-theme="dark"] table a[style*="color:#1e293b"]:hover,
+html[data-theme="dark"] table a[style*="color: #1e293b"]:hover {
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] table div[style*="background:#f1f5f9"],
+html[data-theme="dark"] table div[style*="background: #f1f5f9"],
+html[data-theme="dark"] table div[style*="background:#e2e8f0"],
+html[data-theme="dark"] table div[style*="background: #e2e8f0"] {
+  background: var(--dm-surface-2) !important;
+}
+
+html[data-theme="dark"] .report-table-toolbar a[style*="background:#f1f5f9"],
+html[data-theme="dark"] .report-table-toolbar a[style*="background: #f1f5f9"],
+html[data-theme="dark"] .report-table-toolbar a[style*="background:#fff"],
+html[data-theme="dark"] .report-table-toolbar a[style*="background: #fff"] {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .report-table-toolbar a[style*="background:#f1f5f9"]:hover,
+html[data-theme="dark"] .report-table-toolbar a[style*="background: #f1f5f9"]:hover,
+html[data-theme="dark"] .report-table-toolbar a[style*="background:#fff"]:hover,
+html[data-theme="dark"] .report-table-toolbar a[style*="background: #fff"]:hover {
+  background: var(--dm-surface-3) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .auth-pill-pass {
+  background: rgba(16, 185, 129, 0.22) !important;
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .auth-pill-fail {
+  background: rgba(239, 68, 68, 0.24) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .auth-pill-softfail {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"] .auth-pill-none {
+  background: var(--dm-surface-2) !important;
+  color: var(--dm-muted) !important;
+}
+
 html[data-theme="dark"] .reportTable > tbody > tr > th.white,
 html[data-theme="dark"] .reportTable > tbody > tr > td.white,
 html[data-theme="dark"] td.dashblackbox,
