@@ -1946,7 +1946,7 @@ function printNavBar()
      }
  }
  document.addEventListener("click", function(e) {
-     if (!e.target.closest(".nav-user-dropdown, .nav-gear-dropdown")) {
+     if (!e.target.closest(".nav-user-dropdown, .nav-gear-dropdown, .nav-theme-dropdown")) {
          document.querySelectorAll(".nav-dropdown-menu").forEach(function(m) {
              m.classList.remove("is-open");
          });
