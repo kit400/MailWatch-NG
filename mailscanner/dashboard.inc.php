@@ -908,7 +908,7 @@ function render_widget_top_relays_asn($timeRange)
             }
             if (!empty($geo['asn_number'])) {
                 $asnBadge = '<a href="https://ipinfo.io/AS' . $geo['asn_number'] . '" target="_blank" rel="noopener noreferrer" class="badge-asn" title="ipinfo.io AS' . $geo['asn_number'] . '">AS' . $geo['asn_number'] . '</a>';
-                $asnStr = $asnBadge . ' <span style="font-size:10.5px;color:#334155;">' . htmlspecialchars(mb_strimwidth($geo['asn_name'], 0, 24, '...')) . '</span>';
+                $asnStr = $asnBadge . ' <span style="font-size:10.5px;color:var(--text-secondary, #334155);">' . htmlspecialchars(mb_strimwidth($geo['asn_name'], 0, 24, '...')) . '</span>';
             }
         }
 
@@ -1123,7 +1123,7 @@ function render_widget_recent_threats($timeRange)
         $out .= '<tr>
             <td style="padding:6px 10px;">' . $typeBadge . '</td>
             <td style="padding:6px 10px;font-size:11px;">
-                <span style="color:#1e293b;font-weight:600;">' . htmlspecialchars(mb_strimwidth($r['from_address'], 0, 24, '...')) . '</span><br>
+                <span style="color:var(--text-primary, #1e293b);font-weight:600;">' . htmlspecialchars(mb_strimwidth($r['from_address'], 0, 24, '...')) . '</span><br>
                 <span style="color:#64748b;">→ ' . htmlspecialchars(mb_strimwidth($r['to_address'], 0, 24, '...')) . '</span>
             </td>
             <td style="padding:6px 10px;font-size:11px;">' . $subject . '</td>
@@ -1190,7 +1190,7 @@ function render_widget_recent_messages($timeRange)
         $out .= '<tr>
             <td style="padding:6px 10px;">' . $status . '</td>
             <td style="padding:6px 10px;font-size:11px;">
-                <span style="font-weight:600;color:#0f172a;">' . htmlspecialchars(mb_strimwidth($r['from_address'], 0, 22, '...')) . '</span><br>
+                <span style="font-weight:600;color:var(--text-primary, #0f172a);">' . htmlspecialchars(mb_strimwidth($r['from_address'], 0, 22, '...')) . '</span><br>
                 <span style="color:#64748b;">' . htmlspecialchars(mb_strimwidth($r['to_address'], 0, 22, '...')) . '</span>
             </td>
             <td style="padding:6px 10px;font-size:11px;">' . $subject . '</td>
@@ -1256,8 +1256,8 @@ function render_widget_system_services()
             }
         }
 
-        $out .= '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:11px;font-weight:600;color:#1e293b;">' . $label . '</span>
+        $out .= '<div class="dash-svc-card" style="background:var(--bg-surface, #f8fafc);border:1px solid var(--border-color, #e2e8f0);border-radius:4px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;">
+            <span class="dash-svc-label" style="font-size:11px;font-weight:600;color:var(--text-primary, #1e293b);">' . $label . '</span>
             <span class="dash-kpi-pill ' . $badgeClass . '" style="font-size:9.5px;padding:1px 5px;">' . $badgeText . '</span>
         </div>';
     }
@@ -1384,7 +1384,7 @@ function render_widget_spam_rules_top($timeRange)
     foreach ($topRules as $rule => $hits) {
         $pct = round(($hits / $maxHits) * 100);
         $out .= '<tr>
-            <td style="padding:6px 10px;font-family:monospace;font-size:11px;font-weight:600;color:#0f172a;">' . htmlspecialchars($rule) . '</td>
+            <td style="padding:6px 10px;font-family:monospace;font-size:11px;font-weight:600;color:var(--text-primary, #0f172a);">' . htmlspecialchars($rule) . '</td>
             <td style="padding:6px 10px;text-align:right;font-weight:700;">' . number_format($hits) . '</td>
             <td style="padding:6px 10px;">
                 <div class="dash-progress-track" style="height:6px;">
