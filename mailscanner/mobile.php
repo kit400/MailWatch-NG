@@ -529,6 +529,7 @@ $tiInit = $isAdmin ? mob_read_json_file('/var/lib/httpd/efa-threatintel.status.j
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<?php echo mw_theme_bootstrap_script(); ?>
 <meta name="theme-color" content="#1e3a8a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -888,10 +889,14 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
       </div>
       <div class="m-row-item">
         <div>
-          <strong>Dark / Light Theme</strong>
-          <div style="font-size:12px; color:var(--muted);">Toggle appearance for mobile UI</div>
+          <strong>Theme (Auto / Light / Dark)</strong>
+          <div style="font-size:12px; color:var(--muted);" id="mobileThemeDesc">Follows system theme automatically</div>
         </div>
-        <button type="button" class="m-act-btn m-act-neutral" style="min-height:36px; padding:0 12px;" onclick="toggleTheme()">Switch Theme</button>
+        <select id="mobileThemeSelect" onchange="applyThemeMode(this.value, true)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px; font-weight:600;">
+          <option value="auto">🖥️ Auto</option>
+          <option value="light">☀️ Light</option>
+          <option value="dark">🌙 Dark</option>
+        </select>
       </div>
       <div class="m-row-item">
         <div>
@@ -982,19 +987,67 @@ function showToast(msg, type = 'ok') {
   el._t = setTimeout(() => { el.className = 'm-toast'; }, 3200);
 }
 
-function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('themeBtn').textContent = (t === 'dark') ? '☀️' : '🌙';
-  localStorage.setItem('mw_mobile_theme', t);
+const SERVER_THEME_MODE = <?php echo json_encode(mw_get_user_theme_mode()); ?>;
+const sysDarkMql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function resolveThemeMode(mode) {
+  if (mode === 'light' || mode === 'dark') return mode;
+  return (sysDarkMql && sysDarkMql.matches) ? 'dark' : 'light';
 }
+
+function applyThemeMode(mode, persist = false) {
+  if (mode !== 'light' && mode !== 'dark') mode = 'auto';
+  const resolved = resolveThemeMode(mode);
+  document.documentElement.setAttribute('data-theme', resolved);
+  document.documentElement.setAttribute('data-theme-mode', mode);
+  document.documentElement.style.colorScheme = resolved;
+  const btn = document.getElementById('themeBtn');
+  if (btn) {
+    btn.textContent = mode === 'auto' ? '🖥️' : (resolved === 'dark' ? '🌙' : '☀️');
+    btn.title = 'Theme: ' + (mode === 'auto' ? 'Auto (' + (resolved === 'dark' ? 'Dark' : 'Light') + ')' : (resolved === 'dark' ? 'Dark' : 'Light'));
+  }
+  const sel = document.getElementById('mobileThemeSelect');
+  if (sel && sel.value !== mode) sel.value = mode;
+  const desc = document.getElementById('mobileThemeDesc');
+  if (desc) {
+    desc.textContent = mode === 'auto'
+      ? ('Auto — System is ' + (resolved === 'dark' ? 'Dark' : 'Light'))
+      : (mode === 'dark' ? 'Locked to Dark theme' : 'Locked to Light theme');
+  }
+  try {
+    localStorage.setItem('mw_theme_mode', mode);
+    if (mode === 'auto') localStorage.removeItem('mw_mobile_theme');
+    else localStorage.setItem('mw_mobile_theme', mode);
+  } catch (e) {}
+  document.cookie = 'MW_THEME=' + mode + '; path=/; max-age=' + (86400 * 365) + '; SameSite=Lax';
+  if (persist) {
+    fetch('theme_pref.php', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme: mode, token: CFG.token })
+    }).catch(() => {});
+    showToast('Theme: ' + (mode === 'auto' ? 'Auto (System)' : (mode === 'dark' ? 'Dark' : 'Light')));
+  }
+}
+
 function toggleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme') || 'light';
-  applyTheme(cur === 'dark' ? 'light' : 'dark');
+  const cur = document.documentElement.getAttribute('data-theme-mode') || 'auto';
+  const next = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+  applyThemeMode(next, true);
 }
+
 (function initTheme() {
-  const saved = localStorage.getItem('mw_mobile_theme');
-  if (saved) { applyTheme(saved); }
-  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) { applyTheme('dark'); }
+  applyThemeMode(SERVER_THEME_MODE || 'auto', false);
+  if (sysDarkMql) {
+    const onSys = () => {
+      if ((document.documentElement.getAttribute('data-theme-mode') || 'auto') === 'auto') {
+        applyThemeMode('auto', false);
+      }
+    };
+    if (typeof sysDarkMql.addEventListener === 'function') sysDarkMql.addEventListener('change', onSys);
+    else if (typeof sysDarkMql.addListener === 'function') sysDarkMql.addListener(onSys);
+  }
 })();
 
 function setPreferMobile(val) {

@@ -1,0 +1,1172 @@
+/*
+ * MailWatch-NG / EFA-NG Official Dark Theme (theme-dark.css)
+ * Activated via html[data-theme="dark"] (supports Auto/System, Light, and Dark modes)
+ * Covers Desktop UI, Login/Password Reset, Reports, Admin Tools, Detail View, and Modals
+ */
+
+/* ==========================================================================
+   1. Theme Switcher Controls (Light & Dark Base)
+   ========================================================================== */
+.nav-theme-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-theme-toggle:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.nav-theme-toggle .mw-theme-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.nav-dropdown-theme {
+  min-width: 215px !important;
+  right: 0;
+  left: auto;
+  padding: 6px !important;
+}
+
+.mw-theme-opt-btn {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px !important;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #1e293b;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-family: inherit;
+  transition: background 0.12s ease;
+}
+
+.mw-theme-opt-btn:hover {
+  background: #f1f5f9;
+}
+
+.mw-theme-opt-btn.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.mw-theme-opt-check {
+  margin-left: auto;
+  font-weight: 800;
+  opacity: 0;
+  color: #2563eb;
+}
+
+.mw-theme-opt-btn.active .mw-theme-opt-check {
+  opacity: 1;
+}
+
+.mw-theme-opt-sub {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 400;
+}
+
+.mw-login-theme-wrap {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 1000;
+}
+
+.mw-login-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  transition: all 0.15s ease;
+}
+
+.mw-login-theme-btn:hover {
+  background: #ffffff;
+  border-color: #94a3b8;
+}
+
+/* ==========================================================================
+   2. Dark Theme Palette & Core Primitives
+   ========================================================================== */
+html[data-theme="dark"] {
+  --dm-bg: #0b1120;
+  --dm-surface: #111827;
+  --dm-surface-2: #1e293b;
+  --dm-surface-3: #273549;
+  --dm-border: #2d3b52;
+  --dm-border-subtle: #1f2937;
+  --dm-text: #f1f5f9;
+  --dm-text-2: #cbd5e1;
+  --dm-muted: #94a3b8;
+  --dm-accent: #60a5fa;
+  --dm-accent-hover: #93c5fd;
+  --dm-primary: #2563eb;
+  --dm-primary-hover: #3b82f6;
+  --dm-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.loginbody {
+  background-color: var(--dm-bg) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] a {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] a:hover {
+  color: var(--dm-accent-hover);
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] legend,
+html[data-theme="dark"] label {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] hr {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] code,
+html[data-theme="dark"] pre,
+html[data-theme="dark"] kbd {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-color: var(--dm-border);
+}
+
+/* Native Form Elements */
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] input[type="email"],
+html[data-theme="dark"] input[type="url"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] input[type="date"],
+html[data-theme="dark"] input[type="time"],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .filter-select,
+html[data-theme="dark"] .filter-input,
+html[data-theme="dark"] .dash-select {
+  background-color: #0f172a !important;
+  color: var(--dm-text) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #64748b !important;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] .form-control:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important;
+  outline: none;
+}
+
+html[data-theme="dark"] input:disabled,
+html[data-theme="dark"] select:disabled,
+html[data-theme="dark"] textarea:disabled,
+html[data-theme="dark"] .form-control:disabled {
+  background-color: #1e293b !important;
+  color: #64748b !important;
+}
+
+html[data-theme="dark"] input[type="submit"],
+html[data-theme="dark"] input[type="button"],
+html[data-theme="dark"] input[type="reset"] {
+  background-color: var(--dm-surface-2);
+  color: var(--dm-text);
+  border: 1px solid var(--dm-border);
+}
+
+html[data-theme="dark"] input[type="submit"]:hover,
+html[data-theme="dark"] input[type="button"]:hover {
+  background-color: var(--dm-surface-3);
+}
+
+html[data-theme="dark"] .inner-container {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+  box-shadow: var(--dm-shadow);
+}
+
+/* ==========================================================================
+   3. Login & Password Reset
+   ========================================================================== */
+html[data-theme="dark"] .mw-login-theme-btn {
+  background: rgba(17, 24, 39, 0.92);
+  border-color: var(--dm-border);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .mw-login-theme-btn:hover {
+  background: var(--dm-surface-2);
+}
+
+html[data-theme="dark"] .login,
+html[data-theme="dark"] .pwdreset {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="dark"] .login .center,
+html[data-theme="dark"] .login-logo-container,
+html[data-theme="dark"] .pwdreset .mw-logo {
+  background: #0f172a !important;
+  border-bottom: 1px solid var(--dm-border-subtle);
+}
+
+html[data-theme="dark"] .login fieldset p,
+html[data-theme="dark"] .login-captcha-group label {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .captcha-img,
+html[data-theme="dark"] .btn-captcha-refresh,
+html[data-theme="dark"] .pwdresetButton a.loginButton {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .btn-captcha-refresh:hover,
+html[data-theme="dark"] .pwdresetButton a.loginButton:hover {
+  background: var(--dm-surface-3) !important;
+}
+
+html[data-theme="dark"] .login-banned-card {
+  background: #2c1015 !important;
+  border-color: #7f1d1d !important;
+  color: #fecaca !important;
+}
+
+/* ==========================================================================
+   4. Collapsible Header, Compact Bar, Expanded Widgets & Nav Bar
+   ========================================================================== */
+html[data-theme="dark"] .mw-header-container,
+html[data-theme="dark"] .header-compact-bar,
+html[data-theme="dark"] .header-full-view,
+html[data-theme="dark"] .header-card,
+html[data-theme="dark"] .header-brand-box,
+html[data-theme="dark"] .header-widget-card,
+html[data-theme="dark"] .widget-card {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .header-compact-bar {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] .compact-brand-name,
+html[data-theme="dark"] .compact-svc-title,
+html[data-theme="dark"] .compact-svc-item,
+html[data-theme="dark"] .compact-jump-label {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .compact-vdiv,
+html[data-theme="dark"] .compact-svc-sep {
+  color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .header-toggle-btn {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .header-toggle-btn:hover {
+  background: var(--dm-surface-3) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .compact-jump-input,
+html[data-theme="dark"] .jump-box form,
+html[data-theme="dark"] .jump-box input[type="text"] {
+  background: #0f172a !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .widget-header,
+html[data-theme="dark"] .widget-subheader {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .badge-count,
+html[data-theme="dark"] .user-cabinet-lang,
+html[data-theme="dark"] .cabinet-btn-profile {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+/* Main Navigation Bar */
+html[data-theme="dark"] #menu,
+html[data-theme="dark"] #menu.modern-light-menu {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] #menu li a,
+html[data-theme="dark"] #menu.modern-light-menu > li > a {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] #menu li a:hover,
+html[data-theme="dark"] #menu.modern-light-menu > li > a:hover {
+  background: var(--dm-surface-2) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] #menu li.active > a,
+html[data-theme="dark"] #menu.modern-light-menu > li.active > a {
+  background: rgba(37, 99, 235, 0.22) !important;
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+/* Navbar Buttons (Bell, Theme, User, Gear) */
+html[data-theme="dark"] .nav-theme-toggle,
+html[data-theme="dark"] .nav-user-toggle,
+html[data-theme="dark"] .nav-gear-toggle,
+html[data-theme="dark"] .notif-bell-btn {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .nav-theme-toggle:hover,
+html[data-theme="dark"] .nav-user-toggle:hover,
+html[data-theme="dark"] .nav-gear-toggle:hover,
+html[data-theme="dark"] .notif-bell-btn:hover {
+  background: var(--dm-surface-3) !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+
+/* Navbar Dropdowns */
+html[data-theme="dark"] .nav-dropdown-menu {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .dropdown-user-header {
+  background: var(--dm-surface-2) !important;
+  border-bottom-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .dropdown-fullname,
+html[data-theme="dark"] .dropdown-item-title {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .dropdown-username,
+html[data-theme="dark"] .dropdown-item-sub,
+html[data-theme="dark"] .dropdown-category-title,
+html[data-theme="dark"] .mw-theme-opt-sub {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .dropdown-divider {
+  background: var(--dm-border) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] #menu .nav-dropdown-menu a.dropdown-item,
+html[data-theme="dark"] .mw-theme-opt-btn {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] #menu .nav-dropdown-menu a.dropdown-item:hover,
+html[data-theme="dark"] .mw-theme-opt-btn:hover {
+  background: var(--dm-surface-2) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] #menu .nav-dropdown-menu a.dropdown-item.active,
+html[data-theme="dark"] .mw-theme-opt-btn.active {
+  background: rgba(37, 99, 235, 0.22) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .dropdown-icon {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .role-u {
+  background: var(--dm-surface-3) !important;
+  color: var(--dm-text-2) !important;
+}
+
+/* ==========================================================================
+   5. Global Card Tables & Mail Status Rows
+   ========================================================================== */
+html[data-theme="dark"] table.mail,
+html[data-theme="dark"] table.boxtable,
+html[data-theme="dark"] table.maildetail,
+html[data-theme="dark"] table.mailwatch,
+html[data-theme="dark"] table.reportTable,
+html[data-theme="dark"] table.blackwhitelist,
+html[data-theme="dark"] table.messageoperations,
+html[data-theme="dark"] table.detail,
+html[data-theme="dark"] table.status,
+html[data-theme="dark"] table.sysdata {
+  background-color: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+  box-shadow: var(--dm-shadow) !important;
+}
+
+html[data-theme="dark"] table.mail th,
+html[data-theme="dark"] table.boxtable th,
+html[data-theme="dark"] table.maildetail th,
+html[data-theme="dark"] table.mailwatch th,
+html[data-theme="dark"] table.reportTable th,
+html[data-theme="dark"] table.blackwhitelist th,
+html[data-theme="dark"] table.messageoperations th,
+html[data-theme="dark"] table.detail th,
+html[data-theme="dark"] table.status th,
+html[data-theme="dark"] th.heading,
+html[data-theme="dark"] td.heading {
+  background: var(--dm-surface-2) !important;
+  color: var(--dm-text) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] th.col-sortable:hover {
+  background: var(--dm-surface-3) !important;
+}
+
+html[data-theme="dark"] table.mail td,
+html[data-theme="dark"] table.boxtable td,
+html[data-theme="dark"] table.maildetail td,
+html[data-theme="dark"] table.mailwatch td,
+html[data-theme="dark"] table.reportTable td,
+html[data-theme="dark"] table.blackwhitelist td,
+html[data-theme="dark"] table.messageoperations td,
+html[data-theme="dark"] table.detail td,
+html[data-theme="dark"] table.status td,
+html[data-theme="dark"] table.boxtable td.textdata {
+  border-bottom-color: var(--dm-border-subtle) !important;
+  color: var(--dm-text-2);
+}
+
+html[data-theme="dark"] .table-background:nth-child(odd),
+html[data-theme="dark"] .blackwhitelist > tbody > tr:nth-child(odd),
+html[data-theme="dark"] table.reportTable > tbody > tr:nth-child(odd) {
+  background-color: #151f32 !important;
+}
+
+html[data-theme="dark"] .table-background:hover td,
+html[data-theme="dark"] table.mail tr:hover td,
+html[data-theme="dark"] table.reportTable tbody tr:hover td {
+  background-color: var(--dm-surface-2) !important;
+}
+
+html[data-theme="dark"] .reportTable > tbody > tr > th.white,
+html[data-theme="dark"] .reportTable > tbody > tr > td.white,
+html[data-theme="dark"] td.dashblackbox,
+html[data-theme="dark"] td.dashgreybox,
+html[data-theme="dark"] div.table .head,
+html[data-theme="dark"] div.table .data,
+html[data-theme="dark"] .autorelease {
+  background-color: var(--dm-surface) !important;
+  color: var(--dm-text) !important;
+  border-color: var(--dm-border) !important;
+}
+
+/* MailWatch Maillog Row Semantic Colors (Rich Dark Tints) */
+html[data-theme="dark"] table.mail tr.clean,
+html[data-theme="dark"] table.mail tr.clean td {
+  background-color: #111827 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] table.mail tr.clean:nth-child(even),
+html[data-theme="dark"] table.mail tr.clean:nth-child(even) td {
+  background-color: #151f32 !important;
+}
+
+html[data-theme="dark"] table.mail tr.clean:hover,
+html[data-theme="dark"] table.mail tr.clean:hover td {
+  background-color: #1e293b !important;
+}
+
+html[data-theme="dark"] table.mail tr.spam,
+html[data-theme="dark"] table.mail tr.spam td {
+  background-color: #2e2409 !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"] table.mail tr.spam:hover td {
+  background-color: #3d300d !important;
+}
+
+html[data-theme="dark"] table.mail tr.highspam,
+html[data-theme="dark"] table.mail tr.highspam td {
+  background-color: #34143c !important;
+  color: #f0abfc !important;
+}
+
+html[data-theme="dark"] table.mail tr.highspam:hover td {
+  background-color: #461c52 !important;
+}
+
+html[data-theme="dark"] table.mail tr.virus,
+html[data-theme="dark"] table.mail tr.virus td,
+html[data-theme="dark"] table.mail tr.infected:not(.badcontent):not(.virus),
+html[data-theme="dark"] table.mail tr.infected:not(.badcontent):not(.virus) td {
+  background-color: #3b1118 !important;
+  color: #fecaca !important;
+}
+
+html[data-theme="dark"] table.mail tr.virus:hover td,
+html[data-theme="dark"] table.mail tr.infected:hover td {
+  background-color: #4c1720 !important;
+}
+
+html[data-theme="dark"] table.mail tr.badcontent,
+html[data-theme="dark"] table.mail tr.badcontent td {
+  background-color: #3b1d0b !important;
+  color: #fed7aa !important;
+}
+
+html[data-theme="dark"] table.mail tr.mcp,
+html[data-theme="dark"] table.mail tr.mcp td,
+html[data-theme="dark"] table.mail tr.highmcp,
+html[data-theme="dark"] table.mail tr.highmcp td {
+  background-color: #0d2b45 !important;
+  color: #bae6fd !important;
+}
+
+html[data-theme="dark"] table.mail tr.whitelisted,
+html[data-theme="dark"] table.mail tr.whitelisted td {
+  background-color: #092c21 !important;
+  color: #a7f3d0 !important;
+}
+
+html[data-theme="dark"] table.mail tr.blacklisted,
+html[data-theme="dark"] table.mail tr.blacklisted td {
+  background-color: #29151e !important;
+  color: #fda4af !important;
+}
+
+html[data-theme="dark"] table.mail tr.notscanned,
+html[data-theme="dark"] table.mail tr.notscanned td {
+  background-color: #1e293b !important;
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] table.mail tr a {
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .table-heading-title,
+html[data-theme="dark"] .legend-item {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .legend-pill.clean {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .badge-status-sub.blacklisted-tag,
+html[data-theme="dark"] .btn-action-badge.badge-btn-blocklist,
+html[data-theme="dark"] .auth-pill-neutral {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+/* ==========================================================================
+   6. Filters, Reports Sidebar, History & Message Operations
+   ========================================================================== */
+html[data-theme="dark"] .active-filter-bar,
+html[data-theme="dark"] .active-filter-bar.has-active-filters,
+html[data-theme="dark"] .filter-builder-card,
+html[data-theme="dark"] .sidebar-full-panel,
+html[data-theme="dark"] .sidebar-submenu,
+html[data-theme="dark"] .reports-layout.sidebar-minimized .sidebar-mini-rail,
+html[data-theme="dark"] .report-stat-card,
+html[data-theme="dark"] .portal-card,
+html[data-theme="dark"] .history-item-card {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .sidebar-header,
+html[data-theme="dark"] .filter-logic-switcher,
+html[data-theme="dark"] .filter-bar-clear-btn,
+html[data-theme="dark"] .filter-card-collapse-btn,
+html[data-theme="dark"] .sidebar-toggle-btn,
+html[data-theme="dark"] .sidebar-dropdown > a,
+html[data-theme="dark"] .filter-btn,
+html[data-theme="dark"] .filter-btn-del,
+html[data-theme="dark"] .filter-history-chip,
+html[data-theme="dark"] .portal-card-badge,
+html[data-theme="dark"] .ops-badge-clear,
+html[data-theme="dark"] .history-clear-btn,
+html[data-theme="dark"] .history-btn-save,
+html[data-theme="dark"] .btn-report-export {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .sidebar-toggle-btn:hover,
+html[data-theme="dark"] .sidebar-dropdown > a:hover,
+html[data-theme="dark"] .reports-layout.sidebar-minimized .sidebar-mini-rail:hover,
+html[data-theme="dark"] .history-item-card:hover,
+html[data-theme="dark"] .history-btn-save:hover,
+html[data-theme="dark"] .btn-report-export:hover {
+  background: var(--dm-surface-3) !important;
+}
+
+html[data-theme="dark"] .sidebar-submenu a {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .sidebar-submenu a:hover {
+  background: var(--dm-surface-2) !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   7. Notifications Modal & Admin Center
+   ========================================================================== */
+html[data-theme="dark"] .notif-modal-card,
+html[data-theme="dark"] .notif-admin-card {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .notif-modal-header,
+html[data-theme="dark"] .notif-modal-footer,
+html[data-theme="dark"] .notif-admin-table th,
+html[data-theme="dark"] .notif-form-checkboxes {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .notif-item {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border-subtle) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .notif-item.is-unread {
+  background: rgba(37, 99, 235, 0.14) !important;
+}
+
+html[data-theme="dark"] .notif-type-badge,
+html[data-theme="dark"] .notif-item-read-btn,
+html[data-theme="dark"] .audience-badge,
+html[data-theme="dark"] .status-btn.inactive,
+html[data-theme="dark"] .read-count-pill {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .notif-mark-all-btn:hover,
+html[data-theme="dark"] .notif-modal-close-btn:hover {
+  background: var(--dm-surface-3) !important;
+}
+
+/* ==========================================================================
+   8. Quarantine Calendar, Interactive Dashboard, Settings, Tools & Lists
+   ========================================================================== */
+html[data-theme="dark"] .quarantine-kpi-card,
+html[data-theme="dark"] .quarantine-calendar-card,
+html[data-theme="dark"] .quarantine-day-cell,
+html[data-theme="dark"] .quarantine-date-view-header,
+html[data-theme="dark"] .dash-top-bar,
+html[data-theme="dark"] .dash-kpi-card,
+html[data-theme="dark"] .dash-widget,
+html[data-theme="dark"] .dash-widget-card,
+html[data-theme="dark"] .dash-modal-dialog,
+html[data-theme="dark"] .dash-catalog-item,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .settings-card.info-card,
+html[data-theme="dark"] .tools-card,
+html[data-theme="dark"] .lists-hero-bar,
+html[data-theme="dark"] .lists-kpi-card,
+html[data-theme="dark"] .add-rule-card {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .quarantine-calendar-header,
+html[data-theme="dark"] .quarantine-day-header,
+html[data-theme="dark"] .quarantine-nav-btn,
+html[data-theme="dark"] .dash-time-selector,
+html[data-theme="dark"] .dash-autorefresh-box,
+html[data-theme="dark"] .dash-btn,
+html[data-theme="dark"] .dash-order-actions button,
+html[data-theme="dark"] .dash-tab-headers,
+html[data-theme="dark"] .dash-modal-header,
+html[data-theme="dark"] .dash-widget-header,
+html[data-theme="dark"] .pill-slate,
+html[data-theme="dark"] .btn-micro,
+html[data-theme="dark"] .dash-action-link,
+html[data-theme="dark"] .settings-card-header,
+html[data-theme="dark"] .settings-badge-status.badge-disabled,
+html[data-theme="dark"] .settings-badge-info,
+html[data-theme="dark"] .your-ip-badge,
+html[data-theme="dark"] .settings-data-table th,
+html[data-theme="dark"] .avatar-current-preview,
+html[data-theme="dark"] .avatar-preset-label,
+html[data-theme="dark"] .tools-card-header,
+html[data-theme="dark"] .add-rule-card-header {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .dash-range-btn,
+html[data-theme="dark"] .dash-tab-btn,
+html[data-theme="dark"] .settings-nav-tabs .tab-btn {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .dash-range-btn.active,
+html[data-theme="dark"] .dash-width-selector button.active,
+html[data-theme="dark"] .dash-tab-btn.active,
+html[data-theme="dark"] .quarantine-day-cell:hover,
+html[data-theme="dark"] .quarantine-nav-btn:hover,
+html[data-theme="dark"] .dash-btn:hover,
+html[data-theme="dark"] .dash-order-actions button:hover,
+html[data-theme="dark"] .btn-dash-tool:hover,
+html[data-theme="dark"] .settings-nav-tabs .tab-btn:hover,
+html[data-theme="dark"] .settings-data-table tr:hover td,
+html[data-theme="dark"] .avatar-preset-label:hover,
+html[data-theme="dark"] .tools-list li a:hover {
+  background: var(--dm-surface-3) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .tools-list li a,
+html[data-theme="dark"] .settings-main-title,
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .dash-kpi-val,
+html[data-theme="dark"] .lists-kpi-val {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .settings-sub-title,
+html[data-theme="dark"] .card-desc,
+html[data-theme="dark"] .form-hint,
+html[data-theme="dark"] .dash-kpi-lbl,
+html[data-theme="dark"] .tools-card-sub {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .whitelist-quick-examples code {
+  background: #0f172a !important;
+  border-color: var(--dm-border) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .settings-alert.alert-success {
+  background: #064e3b !important;
+  border-color: #059669 !important;
+  color: #a7f3d0 !important;
+}
+
+html[data-theme="dark"] .settings-alert.alert-danger {
+  background: #450a0a !important;
+  border-color: #dc2626 !important;
+  color: #fecaca !important;
+}
+
+/* ==========================================================================
+   9. Message Detail: Header Tabs & Visual Delivery Flow
+   ========================================================================== */
+html[data-theme="dark"] .msg-header-toolbar,
+html[data-theme="dark"] .msg-summary-card,
+html[data-theme="dark"] .msg-flow-card,
+html[data-theme="dark"] .msg-headers-raw,
+html[data-theme="dark"] .msg-headers-parsed {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .msg-header-tab {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .msg-header-tab.active,
+html[data-theme="dark"] .btn-copy-headers,
+html[data-theme="dark"] .msg-summary-icon,
+html[data-theme="dark"] .msg-proto-badge {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .btn-copy-headers:hover {
+  background: var(--dm-surface-3) !important;
+}
+
+html[data-theme="dark"] .msg-flow-val,
+html[data-theme="dark"] .msg-summary-val {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .msg-flow-label,
+html[data-theme="dark"] .msg-summary-label {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .msg-flow-transit-badge.delay-fast,
+html[data-theme="dark"] .msg-tls-badge {
+  background: #064e3b !important;
+  border-color: #059669 !important;
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .msg-flow-transit-badge.delay-warn {
+  background: #451a03 !important;
+  border-color: #d97706 !important;
+  color: #fde68a !important;
+}
+
+/* ==========================================================================
+   10. Mobile Auto-Detection Prompt Dialog (functions.php)
+   ========================================================================== */
+html[data-theme="dark"] .mw-mob-prompt-card {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .mw-mob-prompt-title {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .mw-mob-prompt-desc,
+html[data-theme="dark"] .mw-mob-prompt-remember {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .mw-mob-prompt-btn-secondary {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .mw-mob-prompt-btn-secondary:hover {
+  background: var(--dm-surface-3) !important;
+}
+
+/* ==========================================================================
+   11. Inline-Styled Modern Admin & Report Pages
+   (alerts, dcc, dmarc_analyzer, dnsbl, mysql_status, sasl, threat_intel,
+    rep_auth_stats, rep_bayes_stats, rep_dcc_stats, rep_dnsbl_stats,
+    rep_mcp_rule_hits, rep_quarantine_fp, rep_sa_rule_hits, rep_sa_score_dist,
+    rep_threat_intel, rep_top_viruses, rep_viruses, lists)
+   ========================================================================== */
+html[data-theme="dark"] .al-card,
+html[data-theme="dark"] .al-kpi,
+html[data-theme="dark"] .dcc-card,
+html[data-theme="dark"] .dmarc-card,
+html[data-theme="dark"] .dmarc-dropzone,
+html[data-theme="dark"] .dnsbl-mode-card,
+html[data-theme="dark"] .mydb-chart-card,
+html[data-theme="dark"] .mydb-kpi-card,
+html[data-theme="dark"] .mydb-card,
+html[data-theme="dark"] .mydb-rec-card,
+html[data-theme="dark"] .mydb-cnf-box,
+html[data-theme="dark"] .sasl-card,
+html[data-theme="dark"] .sasl-add-box,
+html[data-theme="dark"] .sasl-client-box,
+html[data-theme="dark"] .ti-card,
+html[data-theme="dark"] .ti-hero,
+html[data-theme="dark"] .ti-kpi-card,
+html[data-theme="dark"] .ti-mode-card,
+html[data-theme="dark"] .auth-chart-card,
+html[data-theme="dark"] .auth-kpi-card,
+html[data-theme="dark"] .bayes-chart-card,
+html[data-theme="dark"] .bayes-kpi-card,
+html[data-theme="dark"] .dcc-chart-card,
+html[data-theme="dark"] .dcc-kpi-card,
+html[data-theme="dark"] .rbl-chart-card,
+html[data-theme="dark"] .rbl-kpi-card,
+html[data-theme="dark"] .mcp-chart-card,
+html[data-theme="dark"] .mcp-kpi-card,
+html[data-theme="dark"] .qfp-chart-card,
+html[data-theme="dark"] .qfp-kpi-card,
+html[data-theme="dark"] .sa-chart-card,
+html[data-theme="dark"] .sa-kpi-card,
+html[data-theme="dark"] .sd-chart-card,
+html[data-theme="dark"] .sd-kpi-card,
+html[data-theme="dark"] .cti-chart-card,
+html[data-theme="dark"] .cti-kpi-card,
+html[data-theme="dark"] .tv-chart-card,
+html[data-theme="dark"] .tv-kpi-card,
+html[data-theme="dark"] .vir-chart-card,
+html[data-theme="dark"] .vir-kpi-card {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+  box-shadow: var(--dm-shadow) !important;
+}
+
+html[data-theme="dark"] .al-card h2,
+html[data-theme="dark"] .al-card h3,
+html[data-theme="dark"] .al-kpi-val,
+html[data-theme="dark"] .dcc-card-title,
+html[data-theme="dark"] .dmarc-card-hdr,
+html[data-theme="dark"] .dnsbl-mode-title,
+html[data-theme="dark"] .mydb-chart-title,
+html[data-theme="dark"] .mydb-kpi-val,
+html[data-theme="dark"] .sasl-card-title,
+html[data-theme="dark"] .ti-card-head,
+html[data-theme="dark"] .auth-chart-title,
+html[data-theme="dark"] .auth-kpi-val,
+html[data-theme="dark"] .bayes-chart-title,
+html[data-theme="dark"] .bayes-kpi-val,
+html[data-theme="dark"] .dcc-chart-title,
+html[data-theme="dark"] .dcc-kpi-val,
+html[data-theme="dark"] .rbl-chart-title,
+html[data-theme="dark"] .rbl-kpi-val,
+html[data-theme="dark"] .mcp-kpi-val,
+html[data-theme="dark"] .qfp-chart-title,
+html[data-theme="dark"] .qfp-kpi-val,
+html[data-theme="dark"] .sa-chart-title,
+html[data-theme="dark"] .sa-kpi-val,
+html[data-theme="dark"] .sd-kpi-val,
+html[data-theme="dark"] .cti-chart-title,
+html[data-theme="dark"] .cti-kpi-val,
+html[data-theme="dark"] .tv-chart-title,
+html[data-theme="dark"] .tv-kpi-val,
+html[data-theme="dark"] .vir-chart-title,
+html[data-theme="dark"] .vir-kpi-val {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .al-hint,
+html[data-theme="dark"] .al-kpi-lbl,
+html[data-theme="dark"] .dcc-card-desc,
+html[data-theme="dark"] .dcc-hint,
+html[data-theme="dark"] .dnsbl-mode-desc,
+html[data-theme="dark"] .dnsbl-default-hint,
+html[data-theme="dark"] .sasl-card-desc,
+html[data-theme="dark"] .auth-kpi-label,
+html[data-theme="dark"] .auth-kpi-sub,
+html[data-theme="dark"] .bayes-kpi-label,
+html[data-theme="dark"] .bayes-kpi-sub,
+html[data-theme="dark"] .dcc-kpi-label,
+html[data-theme="dark"] .dcc-kpi-sub,
+html[data-theme="dark"] .rbl-kpi-label,
+html[data-theme="dark"] .rbl-kpi-sub,
+html[data-theme="dark"] .mcp-kpi-label,
+html[data-theme="dark"] .mcp-kpi-sub,
+html[data-theme="dark"] .qfp-kpi-label,
+html[data-theme="dark"] .qfp-kpi-sub,
+html[data-theme="dark"] .sa-kpi-label,
+html[data-theme="dark"] .sa-kpi-sub,
+html[data-theme="dark"] .sd-kpi-label,
+html[data-theme="dark"] .sd-kpi-sub,
+html[data-theme="dark"] .cti-kpi-label,
+html[data-theme="dark"] .cti-kpi-sub,
+html[data-theme="dark"] .tv-kpi-label,
+html[data-theme="dark"] .tv-kpi-sub,
+html[data-theme="dark"] .vir-kpi-label,
+html[data-theme="dark"] .vir-kpi-sub {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .dmarc-card-hdr,
+html[data-theme="dark"] .ti-card-head,
+html[data-theme="dark"] .mydb-cnf-head,
+html[data-theme="dark"] .dcc-card-header,
+html[data-theme="dark"] .sasl-card-header {
+  background: var(--dm-surface-2) !important;
+  border-bottom-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .al-btn-secondary,
+html[data-theme="dark"] .dcc-btn-secondary,
+html[data-theme="dark"] .dmarc-btn-secondary,
+html[data-theme="dark"] .sasl-btn-secondary,
+html[data-theme="dark"] .ti-btn-secondary,
+html[data-theme="dark"] .btn-modern-secondary {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .al-btn-secondary:hover,
+html[data-theme="dark"] .dcc-btn-secondary:hover,
+html[data-theme="dark"] .dmarc-btn-secondary:hover,
+html[data-theme="dark"] .sasl-btn-secondary:hover,
+html[data-theme="dark"] .ti-btn-secondary:hover,
+html[data-theme="dark"] .btn-modern-secondary:hover {
+  background: var(--dm-surface-3) !important;
+}
+
+html[data-theme="dark"] .al-flash-ok,
+html[data-theme="dark"] .ti-alert-ok,
+html[data-theme="dark"] .dmarc-alert-ok {
+  background: #064e3b !important;
+  border-color: #059669 !important;
+  color: #a7f3d0 !important;
+}
+
+html[data-theme="dark"] .al-flash-err,
+html[data-theme="dark"] .ti-alert-err,
+html[data-theme="dark"] .dmarc-alert-err {
+  background: #450a0a !important;
+  border-color: #dc2626 !important;
+  color: #fecaca !important;
+}
+
+html[data-theme="dark"] .dmarc-alert-warn {
+  background: #451a03 !important;
+  border-color: #d97706 !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"] .dnsbl-apply-log,
+html[data-theme="dark"] .mydb-cnf-pre {
+  background: #020617 !important;
+  border-color: var(--dm-border) !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .auth-search-input,
+html[data-theme="dark"] .mcp-search-input,
+html[data-theme="dark"] .vir-search-input,
+html[data-theme="dark"] .dnsbl-input,
+html[data-theme="dark"] .dnsbl-input-mono,
+html[data-theme="dark"] .rules-toolbar input[type="text"].search-input,
+html[data-theme="dark"] .rules-toolbar .search-input,
+html[data-theme="dark"] .rules-toolbar select.filter-select,
+html[data-theme="dark"] .rules-toolbar .filter-select {
+  background: #0f172a !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+/* Badges & Pills on Dark */
+html[data-theme="dark"] .dnsbl-pill-muted,
+html[data-theme="dark"] .sa-rule-badge,
+html[data-theme="dark"] .rbl-rule-badge,
+html[data-theme="dark"] .dcc-pill-rule,
+html[data-theme="dark"] .bayes-rule-pill,
+html[data-theme="dark"] .mcp-rule-pill,
+html[data-theme="dark"] .tv-sig-pill,
+html[data-theme="dark"] .vir-sig-pill {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .al-card table th,
+html[data-theme="dark"] .dcc-card table th,
+html[data-theme="dark"] .dmarc-card table th,
+html[data-theme="dark"] .ti-card table th,
+html[data-theme="dark"] .sasl-card table th,
+html[data-theme="dark"] .mydb-card table th {
+  background: var(--dm-surface-2) !important;
+  color: var(--dm-text) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .al-card table td,
+html[data-theme="dark"] .dcc-card table td,
+html[data-theme="dark"] .dmarc-card table td,
+html[data-theme="dark"] .ti-card table td,
+html[data-theme="dark"] .sasl-card table td,
+html[data-theme="dark"] .mydb-card table td {
+  border-color: var(--dm-border-subtle) !important;
+  color: var(--dm-text-2) !important;
+}
+
+/* Scrollbar polish in Dark Mode */
+html[data-theme="dark"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 5px;
+  border: 2px solid #0b1120;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}

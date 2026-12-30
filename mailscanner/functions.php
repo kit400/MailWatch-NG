@@ -527,6 +527,88 @@ function disableBrowserCache()
  * @param bool|true  $cacheable
  * @param bool|false $report
  *
+/**
+ * Normalize theme mode value to 'auto', 'light', or 'dark'.
+ * Legacy 'default' maps to 'auto' (automatic OS/system theme detection).
+ *
+ * @param string|null $raw
+ * @return string
+ */
+function mw_normalize_theme_mode($raw)
+{
+    $v = strtolower(trim((string)$raw));
+    if ('light' === $v || 'dark' === $v) {
+        return $v;
+    }
+    return 'auto';
+}
+
+/**
+ * Resolve current user's preferred theme mode ('auto', 'light', 'dark').
+ * Priority: authenticated user_preferences.theme -> MW_THEME cookie -> 'auto'.
+ *
+ * @return string
+ */
+function mw_get_user_theme_mode()
+{
+    if (!empty($_SESSION['myusername']) && function_exists('get_user_preference')) {
+        $dbTheme = get_user_preference($_SESSION['myusername'], 'theme', '');
+        if ($dbTheme !== '' && $dbTheme !== null) {
+            return mw_normalize_theme_mode($dbTheme);
+        }
+    }
+    if (!empty($_COOKIE['MW_THEME'])) {
+        return mw_normalize_theme_mode($_COOKIE['MW_THEME']);
+    }
+    return 'auto';
+}
+
+/**
+ * Synchronous zero-FOUC theme bootstrap script for <head> (runs before CSS paint).
+ *
+ * @param string|null $mode
+ * @return string
+ */
+function mw_theme_bootstrap_script($mode = null)
+{
+    $serverMode = mw_normalize_theme_mode($mode !== null ? $mode : mw_get_user_theme_mode());
+    $hasSessionUser = !empty($_SESSION['myusername']) ? 'true' : 'false';
+    $tokenJson = json_encode((string)($_SESSION['token'] ?? ''));
+
+    return '<script>(function(){'
+        . 'var sm=' . json_encode($serverMode) . ',hasUser=' . $hasSessionUser . ';'
+        . 'var mode=sm;'
+        . 'if(!hasUser){try{var ls=localStorage.getItem("mw_theme_mode");if(ls==="auto"||ls==="light"||ls==="dark")mode=ls;}catch(e){}}'
+        . 'var sys=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";'
+        . 'var res=(mode==="auto")?sys:mode;'
+        . 'var de=document.documentElement;'
+        . 'de.setAttribute("data-theme",res);'
+        . 'de.setAttribute("data-theme-mode",mode);'
+        . 'de.style.colorScheme=res;'
+        . 'if(hasUser){window.MW_THEME_TOKEN=' . $tokenJson . ';try{localStorage.setItem("mw_theme_mode",mode);}catch(e){}}'
+        . '})();</script>' . "\n";
+}
+
+/**
+ * Output cache-busted Dark Theme stylesheet and theme controller script tags.
+ *
+ * @return string
+ */
+function mw_theme_head_assets()
+{
+    $darkVer = rawurlencode((string)mailwatch_version()) . '-' . (file_exists(__DIR__ . '/theme-dark.css') ? (filesize(__DIR__ . '/theme-dark.css') . '-' . filemtime(__DIR__ . '/theme-dark.css')) : '1');
+    $jsVer = rawurlencode((string)mailwatch_version()) . '-' . (file_exists(__DIR__ . '/js/theme.js') ? (filesize(__DIR__ . '/js/theme.js') . '-' . filemtime(__DIR__ . '/js/theme.js')) : '1');
+    $out = '<link rel="stylesheet" type="text/css" href="./theme-dark.css?v=' . $darkVer . '">' . "\n";
+    $out .= '<script defer src="./js/theme.js?v=' . $jsVer . '"></script>' . "\n";
+    return $out;
+}
+
+/**
+ * @param string $title
+ * @param int    $refresh
+ * @param bool   $cacheable
+ * @param bool   $report
+ *
  * @return Filter|int
  */
 function html_start($title, $refresh = 0, $cacheable = true, $report = false)
@@ -552,13 +634,19 @@ function html_start($title, $refresh = 0, $cacheable = true, $report = false)
         SessionGuard::enforce(0 === $refresh);
     }
 
+    $mwThemeMode = mw_get_user_theme_mode();
+    $htmlThemeAttr = ('dark' === $mwThemeMode || 'light' === $mwThemeMode)
+        ? ' data-theme="' . $mwThemeMode . '" data-theme-mode="' . $mwThemeMode . '"'
+        : ' data-theme-mode="auto"';
+
     if (DEBUG) {
         echo page_creation_timer();
     }
     echo '<!DOCTYPE HTML>' . "\n";
-    echo '<html>' . "\n";
+    echo '<html' . $htmlThemeAttr . '>' . "\n";
     echo '<head>' . "\n";
     echo '<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">' . "\n";
+    echo mw_theme_bootstrap_script($mwThemeMode);
     echo '<link rel="shortcut icon" href="images/favicon.png" >' . "\n";
     echo '<script type="text/javascript">';
     echo '' . java_time() . '';
@@ -583,6 +671,7 @@ function html_start($title, $refresh = 0, $cacheable = true, $report = false)
     if (is_file(__DIR__ . '/skin.css')) {
         echo '<link rel="stylesheet" href="./skin.css" type="text/css">';
     }
+    echo mw_theme_head_assets();
     echo '<script src="js/tableExport.js"></script>' . "\n";
 
 
@@ -1577,9 +1666,33 @@ function printNavBar()
         echo '</li>' . "\n";
     }
 
+    // 1b. Quick Theme Switcher (Auto / Light / Dark)
+    $themeNavBadge = mw_section_new_badge(['6.4.0'], 'mw-nav-badge-new');
+    echo '<li class="nav-item nav-theme-dropdown" id="navThemeDropdown">' . "\n";
+    echo '  <button type="button" id="mwThemeToggleBtn" class="nav-theme-toggle" onclick="toggleNavDropdown(\'navThemeMenu\')" title="Theme: Auto (System)">' . "\n";
+    echo '    <span class="mw-theme-btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>' . "\n";
+    if ($themeNavBadge !== '') {
+        echo '    ' . $themeNavBadge . "\n";
+    }
+    echo '    <span class="nav-caret">' . mw_icon('caret', '', 10) . '</span>' . "\n";
+    echo '  </button>' . "\n";
+    echo '  <div class="nav-dropdown-menu nav-dropdown-theme" id="navThemeMenu">' . "\n";
+    echo '    <div class="dropdown-category-title">Appearance' . mw_new_badge('6.4.0') . '</div>' . "\n";
+    echo '    <button type="button" class="mw-theme-opt-btn" data-mw-theme-opt="auto" onclick="if(window.mwTheme)window.mwTheme.set(\'auto\')">' . "\n";
+    echo '      <span>🖥️</span><div><div>Auto (System)</div><div class="mw-theme-opt-sub" id="mwThemeSysState">Follows OS theme</div></div><span class="mw-theme-opt-check">✓</span>' . "\n";
+    echo '    </button>' . "\n";
+    echo '    <button type="button" class="mw-theme-opt-btn" data-mw-theme-opt="light" onclick="if(window.mwTheme)window.mwTheme.set(\'light\')">' . "\n";
+    echo '      <span>☀️</span><div><div>Light</div><div class="mw-theme-opt-sub">Classic light UI</div></div><span class="mw-theme-opt-check">✓</span>' . "\n";
+    echo '    </button>' . "\n";
+    echo '    <button type="button" class="mw-theme-opt-btn" data-mw-theme-opt="dark" onclick="if(window.mwTheme)window.mwTheme.set(\'dark\')">' . "\n";
+    echo '      <span>🌙</span><div><div>Dark</div><div class="mw-theme-opt-sub">High-contrast dark UI</div></div><span class="mw-theme-opt-check">✓</span>' . "\n";
+    echo '    </button>' . "\n";
+    echo '  </div>' . "\n";
+    echo '</li>' . "\n";
+
     // 2. User Menu Dropdown (LibreNMS style)
     $isUserActive = ('user_settings.php' === basename($_SERVER['SCRIPT_FILENAME']));
-    $userMenuNewBadge = mw_section_new_badge(['6.3.0'], 'mw-nav-badge-new');
+    $userMenuNewBadge = mw_section_new_badge(['6.3.0', '6.4.0'], 'mw-nav-badge-new');
     echo '<li class="nav-item nav-user-dropdown' . ($isUserActive ? ' active' : '') . '" id="navUserDropdown">' . "\n";
     echo '  <button type="button" class="nav-user-toggle" onclick="toggleNavDropdown(\'navUserMenu\')" title="' . $displayName . '">' . "\n";
     echo '    <span class="user-avatar-slot">' . $avatarBadge . '</span>' . "\n";
@@ -1609,8 +1722,8 @@ function printNavBar()
     echo '    <a href="user_settings.php" class="dropdown-item' . ($isUserActive ? ' active' : '') . '">' . "\n";
     echo '      <span class="dropdown-icon">' . mw_icon('sliders', '', 16) . '</span>' . "\n";
     echo '      <div class="dropdown-item-text">' . "\n";
-    echo '        <div class="dropdown-item-title">My Settings</div>' . "\n";
-    echo '        <div class="dropdown-item-sub">Language, avatar, password, theme</div>' . "\n";
+    echo '        <div class="dropdown-item-title">My Settings' . mw_new_badge('6.4.0') . '</div>' . "\n";
+    echo '        <div class="dropdown-item-sub">Language, avatar, password, dark/auto theme</div>' . "\n";
     echo '      </div>' . "\n";
     echo '    </a>' . "\n";
     echo '    <div class="dropdown-divider"></div>' . "\n";
@@ -8314,7 +8427,7 @@ function ensure_user_preferences_table()
         `language` VARCHAR(20) DEFAULT 'en',
         `avatar` VARCHAR(255) DEFAULT 'default',
         `default_dashboard` VARCHAR(100) DEFAULT 'dashboard.php',
-        `theme` VARCHAR(50) DEFAULT 'default',
+        `theme` VARCHAR(50) DEFAULT 'auto',
         `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
@@ -8347,12 +8460,14 @@ function get_user_preferences($username)
         'language' => defined('LANG') ? LANG : 'en',
         'avatar' => 'default',
         'default_dashboard' => 'dashboard.php',
-        'theme' => 'default',
+        'theme' => 'auto',
     ];
 
     if ($res && $res->num_rows > 0) {
         $row = $res->fetch_assoc();
-        $cache[$username] = array_merge($defaults, $row);
+        $merged = array_merge($defaults, $row);
+        $merged['theme'] = mw_normalize_theme_mode($merged['theme'] ?? 'auto');
+        $cache[$username] = $merged;
     } else {
         // Fallback: check users table for quarantine_rcpt if email is empty
         $uRes = @dbquery("SELECT `quarantine_rcpt` FROM `users` WHERE `username` = '$safeUser' LIMIT 1");
@@ -8398,7 +8513,7 @@ function save_user_preferences($username, array $prefs)
     $safeLang = safe_value($prefs['language'] ?? 'en');
     $safeAvatar = safe_value($prefs['avatar'] ?? 'default');
     $safeDash = safe_value($prefs['default_dashboard'] ?? 'dashboard.php');
-    $safeTheme = safe_value($prefs['theme'] ?? 'default');
+    $safeTheme = safe_value(mw_normalize_theme_mode($prefs['theme'] ?? 'auto'));
 
     $sql = "INSERT INTO `user_preferences` (`username`, `email`, `language`, `avatar`, `default_dashboard`, `theme`)
             VALUES ('$safeUser', '$safeEmail', '$safeLang', '$safeAvatar', '$safeDash', '$safeTheme')

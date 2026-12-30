@@ -35,7 +35,7 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
             $avatar = trim(sanitizeInput($_POST['avatar'] ?? 'default'));
             $customAvatarUrl = trim(sanitizeInput($_POST['custom_avatar_url'] ?? ''));
             $defaultDashboard = trim(sanitizeInput($_POST['default_dashboard'] ?? 'dashboard.php'));
-            $theme = trim(sanitizeInput($_POST['theme'] ?? 'default'));
+            $theme = mw_normalize_theme_mode(trim(sanitizeInput($_POST['theme'] ?? 'auto')));
 
             // If custom avatar selected and URL provided
             if ('custom' === $avatar && !empty($customAvatarUrl)) {
@@ -67,9 +67,9 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
                 }
 
                 // Whitelist theme
-                $allowedThemes = ['default', 'dark'];
+                $allowedThemes = ['auto', 'light', 'dark'];
                 if (!in_array($theme, $allowedThemes, true)) {
-                    $theme = 'default';
+                    $theme = 'auto';
                 }
 
                 // Save preferences
@@ -89,11 +89,20 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
                     $_SESSION['fullname'] = $fullname;
                 }
 
-                // Set language cookie if changed
+                // Set language & theme cookies
                 $cookieParams = session_get_cookie_params();
                 $sessionCookieSecure = (isset($_SERVER['HTTPS']) && 'on' === $_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && 'https' === $_SERVER['HTTP_X_FORWARDED_PROTO']);
                 setcookie('MW_LANG', $language, time() + 31536000, $cookieParams['path'], $cookieParams['domain'], $sessionCookieSecure, false);
                 $_COOKIE['MW_LANG'] = $language;
+                setcookie('MW_THEME', $theme, [
+                    'expires' => time() + 31536000,
+                    'path' => $cookieParams['path'] ?: '/',
+                    'domain' => $cookieParams['domain'] ?: '',
+                    'secure' => $sessionCookieSecure,
+                    'httponly' => false,
+                    'samesite' => 'Lax',
+                ]);
+                $_COOKIE['MW_THEME'] = $theme;
 
                 audit_log(sprintf('User %s updated their profile and preferences via My Settings', $username));
                 $msgSuccess = 'Your profile and settings have been saved successfully.';
@@ -198,8 +207,9 @@ $availableDashboards = [
 
 // Available themes
 $availableThemes = [
-    'default' => ['name' => 'Default Light Theme', 'desc' => 'Standard EFA-NG high-contrast clean theme', 'badge' => 'Active'],
-    'dark'    => ['name' => 'Dark Theme (Preview)', 'desc' => 'Dark mode interface (in active development)', 'badge' => 'Coming Soon'],
+    'auto'  => ['name' => '🖥️ Auto (System Default)', 'desc' => 'Automatically follows your OS / browser Light or Dark theme', 'badge' => 'Recommended'],
+    'light' => ['name' => '☀️ Light Theme', 'desc' => 'Standard EFA-NG high-contrast clean light theme', 'badge' => 'Classic'],
+    'dark'  => ['name' => '🌙 Dark Theme', 'desc' => 'High-contrast dark mode for desktop, charts & mobile', 'badge' => 'Active'],
 ];
 
 // Page Header
@@ -355,15 +365,16 @@ html_start('My Settings &amp; Profile');
 
         <!-- Theme Selection -->
         <div class="form-group">
-          <label class="form-label" for="theme">🎨 Color Theme</label>
-          <select id="theme" name="theme" class="form-control form-select">
+          <label class="form-label" for="theme">🎨 Color Theme <?php echo mw_new_badge('6.4.0'); ?></label>
+          <select id="theme" name="theme" class="form-control form-select" onchange="if(window.mwTheme)window.mwTheme.apply(this.value, false);">
+            <?php $curTheme = mw_normalize_theme_mode($prefs['theme'] ?? 'auto'); ?>
             <?php foreach ($availableThemes as $tKey => $t): ?>
-              <option value="<?php echo $tKey; ?>" <?php echo ($prefs['theme'] ?? 'default') === $tKey ? 'selected' : ''; ?>>
+              <option value="<?php echo $tKey; ?>" <?php echo $curTheme === $tKey ? 'selected' : ''; ?>>
                 <?php echo htmlspecialchars($t['name']) . ' (' . htmlspecialchars($t['badge']) . ')'; ?>
               </option>
             <?php endforeach; ?>
           </select>
-          <span class="form-hint">Visual styling and color scheme for the application.</span>
+          <span class="form-hint">Choose Auto to match your OS theme automatically, or lock Light / Dark mode. Synced across Desktop &amp; Mobile.</span>
         </div>
 
         <div class="card-footer-actions">

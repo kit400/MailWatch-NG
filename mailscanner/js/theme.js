@@ -1,0 +1,322 @@
+/*
+ * MailWatch-NG / EFA-NG Unified Theme Controller
+ * Supports: auto (OS prefers-color-scheme live detection), light, dark
+ * Syncs across Desktop UI, Login, Mobile PWA, ECharts & Chart.js
+ */
+(function () {
+  'use strict';
+
+  var VALID_MODES = { auto: 1, light: 1, dark: 1 };
+  var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function normalizeMode(v) {
+    if (!v) return 'auto';
+    v = String(v).toLowerCase().trim();
+    if (v === 'default' || v === 'system') return 'auto';
+    return VALID_MODES[v] ? v : 'auto';
+  }
+
+  function getCookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()\[\]\\\/+^])/g, '\\$1') + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function setCookie(name, val, days) {
+    var maxAge = (days || 365) * 86400;
+    document.cookie = name + '=' + encodeURIComponent(val) + '; path=/; max-age=' + maxAge + '; SameSite=Lax';
+  }
+
+  function getSystemTheme() {
+    return (mql && mql.matches) ? 'dark' : 'light';
+  }
+
+  function resolveTheme(mode) {
+    mode = normalizeMode(mode);
+    return mode === 'auto' ? getSystemTheme() : mode;
+  }
+
+  function getSavedMode() {
+    var attrMode = document.documentElement.getAttribute('data-theme-mode');
+    if (attrMode && VALID_MODES[attrMode]) return attrMode;
+    try {
+      var ls = localStorage.getItem('mw_theme_mode');
+      if (ls && VALID_MODES[ls]) return ls;
+    } catch (e) {}
+    var ck = getCookie('MW_THEME');
+    if (ck) return normalizeMode(ck);
+    return 'auto';
+  }
+
+  function updateThemeUI(mode, resolved) {
+    // Update navbar button icon & label
+    var btn = document.getElementById('mwThemeToggleBtn');
+    if (btn) {
+      var iconSpan = btn.querySelector('.mw-theme-btn-icon');
+      var icons = {
+        auto: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+        dark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        light: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+      };
+      if (iconSpan) iconSpan.innerHTML = icons[mode] || icons.auto;
+      var titles = {
+        auto: 'Theme: Auto (System — ' + (resolved === 'dark' ? 'Dark' : 'Light') + ')',
+        dark: 'Theme: Dark',
+        light: 'Theme: Light'
+      };
+      btn.setAttribute('title', titles[mode] || titles.auto);
+    }
+
+    // Update dropdown active checkmarks
+    var items = document.querySelectorAll('[data-mw-theme-opt]');
+    for (var i = 0; i < items.length; i++) {
+      var opt = items[i].getAttribute('data-mw-theme-opt');
+      items[i].classList.toggle('active', opt === mode);
+    }
+
+    // Update system hint text in dropdown if present
+    var sysHint = document.getElementById('mwThemeSysState');
+    if (sysHint) {
+      sysHint.textContent = getSystemTheme() === 'dark' ? 'System: Dark' : 'System: Light';
+    }
+
+    // Sync user_settings.php dropdown if on that page
+    var sel = document.getElementById('theme');
+    if (sel && sel.tagName === 'SELECT') {
+      if (sel.value !== mode) {
+        for (var j = 0; j < sel.options.length; j++) {
+          if (sel.options[j].value === mode) {
+            sel.value = mode;
+            break;
+          }
+        }
+      }
+    }
+
+    // Update login page floating toggle if present
+    var loginBtn = document.getElementById('mwLoginThemeBtn');
+    if (loginBtn) {
+      var lbls = { auto: '🖥️ Auto (' + (resolved === 'dark' ? 'Dark' : 'Light') + ')', dark: '🌙 Dark', light: '☀️ Light' };
+      loginBtn.textContent = lbls[mode] || lbls.auto;
+    }
+  }
+
+  function styleAxis(axisList, isDark) {
+    if (!axisList) return undefined;
+    var arr = Array.isArray(axisList) ? axisList : [axisList];
+    return arr.map(function (ax) {
+      var upd = {
+        axisLabel: { color: isDark ? '#94a3b8' : '#475569' },
+        axisLine: { lineStyle: { color: isDark ? '#334155' : '#cbd5e1' } },
+        nameTextStyle: { color: isDark ? '#94a3b8' : '#475569' }
+      };
+      if (!ax || ax.splitLine === undefined || (ax.splitLine && ax.splitLine.show !== false)) {
+        upd.splitLine = { lineStyle: { color: isDark ? '#1e293b' : '#f1f5f9' } };
+      }
+      return upd;
+    });
+  }
+
+  function applyEChartsTheme(resolved) {
+    if (typeof window.echarts === 'undefined' || !window.echarts.getInstanceByDom) return;
+    var isDark = (resolved === 'dark');
+    var nodes = document.querySelectorAll('[_echarts_instance_]');
+    for (var i = 0; i < nodes.length; i++) {
+      try {
+        var inst = window.echarts.getInstanceByDom(nodes[i]);
+        if (!inst || inst.isDisposed && inst.isDisposed()) continue;
+        var cur = inst.getOption() || {};
+        var patch = {
+          backgroundColor: 'transparent',
+          textStyle: { color: isDark ? '#cbd5e1' : '#334155' },
+          tooltip: {
+            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+            borderColor: isDark ? '#334155' : '#e2e8f0',
+            textStyle: { color: isDark ? '#f1f5f9' : '#1e293b' }
+          }
+        };
+        if (cur.title && cur.title.length) {
+          patch.title = cur.title.map(function () {
+            return {
+              textStyle: { color: isDark ? '#f1f5f9' : '#1e293b' },
+              subtextStyle: { color: isDark ? '#94a3b8' : '#64748b' }
+            };
+          });
+        }
+        if (cur.legend && cur.legend.length) {
+          patch.legend = cur.legend.map(function () {
+            return {
+              textStyle: { color: isDark ? '#cbd5e1' : '#475569' },
+              pageTextStyle: { color: isDark ? '#94a3b8' : '#64748b' }
+            };
+          });
+        }
+        if (cur.xAxis && cur.xAxis.length) {
+          patch.xAxis = styleAxis(cur.xAxis, isDark);
+        }
+        if (cur.yAxis && cur.yAxis.length) {
+          patch.yAxis = styleAxis(cur.yAxis, isDark);
+        }
+        if (cur.series && cur.series.length) {
+          patch.series = cur.series.map(function (s) {
+            if (s && s.type === 'pie') {
+              return {
+                label: { color: isDark ? '#cbd5e1' : '#334155' },
+                itemStyle: { borderColor: isDark ? '#111827' : '#ffffff' }
+              };
+            }
+            if (s && s.type === 'gauge') {
+              return {
+                detail: { color: isDark ? '#f1f5f9' : '#1e293b' },
+                title: { color: isDark ? '#94a3b8' : '#64748b' },
+                axisLabel: { color: isDark ? '#94a3b8' : '#64748b' }
+              };
+            }
+            return {};
+          });
+        }
+        inst.setOption(patch, false, true);
+      } catch (e) {}
+    }
+  }
+
+  function applyChartJsTheme(resolved) {
+    if (typeof window.Chart === 'undefined') return;
+    var isDark = (resolved === 'dark');
+    var fg = isDark ? '#cbd5e1' : '#334155';
+    var grid = isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.08)';
+    try {
+      if (window.Chart.defaults) {
+        if (window.Chart.defaults.color !== undefined) window.Chart.defaults.color = fg;
+        if (window.Chart.defaults.global) window.Chart.defaults.global.defaultFontColor = fg;
+      }
+      var list = window.Chart.instances ? Object.values(window.Chart.instances) : [];
+      list.forEach(function (ch) {
+        if (!ch || !ch.options) return;
+        if (ch.options.scales) {
+          Object.keys(ch.options.scales).forEach(function (k) {
+            var sc = ch.options.scales[k];
+            if (Array.isArray(sc)) {
+              sc.forEach(function (s) {
+                if (s.ticks) s.ticks.fontColor = fg;
+                if (s.gridLines) s.gridLines.color = grid;
+              });
+            } else if (sc && typeof sc === 'object') {
+              if (sc.ticks) sc.ticks.color = fg;
+              if (sc.grid) sc.grid.color = grid;
+            }
+          });
+        }
+        if (ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+          ch.options.plugins.legend.labels.color = fg;
+        } else if (ch.options.legend && ch.options.legend.labels) {
+          ch.options.legend.labels.fontColor = fg;
+        }
+        if (typeof ch.update === 'function') ch.update();
+      });
+    } catch (e) {}
+  }
+
+  function applyTheme(mode, persistServer) {
+    mode = normalizeMode(mode);
+    var resolved = resolveTheme(mode);
+
+    document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.setAttribute('data-theme-mode', mode);
+    document.documentElement.style.colorScheme = resolved;
+
+    try {
+      localStorage.setItem('mw_theme_mode', mode);
+      // Keep mobile.php legacy key in sync
+      if (mode === 'auto') {
+        localStorage.removeItem('mw_mobile_theme');
+      } else {
+        localStorage.setItem('mw_mobile_theme', mode);
+      }
+    } catch (e) {}
+
+    setCookie('MW_THEME', mode, 365);
+    updateThemeUI(mode, resolved);
+    applyEChartsTheme(resolved);
+    applyChartJsTheme(resolved);
+
+    // Close navbar theme dropdown if open
+    var menu = document.getElementById('navThemeMenu');
+    if (menu) menu.classList.remove('is-open');
+
+    // Persist to DB asynchronously when user explicitly changed it while logged in
+    if (persistServer && window.MW_THEME_TOKEN) {
+      try {
+        fetch('theme_pref.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: mode, token: window.MW_THEME_TOKEN })
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
+    try {
+      window.dispatchEvent(new CustomEvent('mw-theme-change', { detail: { mode: mode, resolved: resolved } }));
+    } catch (e) {}
+  }
+
+  function cycleTheme(persistServer) {
+    var cur = getSavedMode();
+    var next = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+    applyTheme(next, persistServer !== false);
+  }
+
+  // Live OS theme change listener when in 'auto' mode
+  if (mql) {
+    var onSystemChange = function () {
+      if (getSavedMode() === 'auto') {
+        applyTheme('auto', false);
+      }
+    };
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', onSystemChange);
+    } else if (typeof mql.addListener === 'function') {
+      mql.addListener(onSystemChange);
+    }
+  }
+
+  // Re-apply chart themes once DOM & deferred inline chart scripts finish running
+  function onReady() {
+    var mode = getSavedMode();
+    var resolved = resolveTheme(mode);
+    updateThemeUI(mode, resolved);
+    applyEChartsTheme(resolved);
+    applyChartJsTheme(resolved);
+    // Second pass after short delay to catch async/animated charts (e.g. dashboard widgets)
+    setTimeout(function () {
+      var r = resolveTheme(getSavedMode());
+      applyEChartsTheme(r);
+      applyChartJsTheme(r);
+    }, 250);
+    setTimeout(function () {
+      var r = resolveTheme(getSavedMode());
+      applyEChartsTheme(r);
+      applyChartJsTheme(r);
+    }, 900);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
+  }
+
+  // Expose global API
+  window.mwTheme = {
+    apply: applyTheme,
+    set: function (mode) { applyTheme(mode, true); },
+    cycle: cycleTheme,
+    getMode: getSavedMode,
+    getResolved: function () { return resolveTheme(getSavedMode()); },
+    refreshCharts: function () {
+      var r = resolveTheme(getSavedMode());
+      applyEChartsTheme(r);
+      applyChartJsTheme(r);
+    }
+  };
+})();

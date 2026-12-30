@@ -45,15 +45,19 @@ echo '<!doctype html>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>' . __('mwloginpage01') . '</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    ' . mw_theme_bootstrap_script() . '
     <link rel="shortcut icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css" type="text/css">';
 if (is_file(__DIR__ . '/skin.css')) {
     echo '
     <link rel="stylesheet" href="skin.css" type="text/css">';
 }
-echo '
+echo "\n    " . mw_theme_head_assets() . '
 </head>
 <body class="loginbody">
+<div class="mw-login-theme-wrap">
+    <button type="button" id="mwLoginThemeBtn" class="mw-login-theme-btn" onclick="if(window.mwTheme)window.mwTheme.cycle(false);" title="Switch Theme (Auto / Dark / Light)">🖥️ Auto</button>
+</div>
 <script>
     setInterval(function () {
         var len1 = document.getElementById("myusername").value.length;
