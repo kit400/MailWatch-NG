@@ -811,6 +811,70 @@ html[data-theme="dark"] .auth-pill-neutral {
   color: var(--dm-text-2) !important;
 }
 
+html[data-theme="dark"] .badge-status-sub.whitelisted-tag,
+html[data-theme="dark"] .badge-status-sub.salearn-1,
+html[data-theme="dark"] .salearn-1 {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .badge-status-sub.released,
+html[data-theme="dark"] .released {
+  background-color: rgba(37, 99, 235, 0.24) !important;
+  border-color: rgba(96, 165, 250, 0.45) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .badge-status-sub.salearn-2,
+html[data-theme="dark"] .salearn-2 {
+  background-color: rgba(239, 68, 68, 0.24) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  color: #fca5a5 !important;
+}
+
+/* Message Operations Footer Bar & S/H/F/R Badges (rep_message_ops.php) */
+html[data-theme="dark"] .ops-footer-container {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+  box-shadow: var(--dm-shadow) !important;
+}
+
+html[data-theme="dark"] .ops-footer-label,
+html[data-theme="dark"] .ops-footer-actions {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .ops-badge-s {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .ops-badge-h {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .ops-badge-f {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"] .ops-badge-r {
+  background: rgba(14, 165, 233, 0.2) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  color: #7dd3fc !important;
+}
+
+html[data-theme="dark"] .ops-badge-s:hover { background: #dc2626 !important; color: #ffffff !important; }
+html[data-theme="dark"] .ops-badge-h:hover { background: #16a34a !important; color: #ffffff !important; }
+html[data-theme="dark"] .ops-badge-f:hover { background: #d97706 !important; color: #ffffff !important; }
+html[data-theme="dark"] .ops-badge-r:hover { background: #0284c7 !important; color: #ffffff !important; }
+
 /* ==========================================================================
    6. Filters, Reports Sidebar, History & Message Operations
    ========================================================================== */
