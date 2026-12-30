@@ -871,6 +871,105 @@ html[data-theme="dark"] .notif-modal-close-btn:hover {
 /* ==========================================================================
    8. Quarantine Calendar, Interactive Dashboard, Settings, Tools & Lists
    ========================================================================== */
+html[data-theme="dark"] .quarantine-kpi-value,
+html[data-theme="dark"] .quarantine-month-title,
+html[data-theme="dark"] .compact-user-link,
+html[data-theme="dark"] .user-cabinet-name,
+html[data-theme="dark"] .user-cabinet-clock,
+html[data-theme="dark"] .auth-mono-val,
+html[data-theme="dark"] .filter-bar-label,
+html[data-theme="dark"] .filter-chip .chip-val,
+html[data-theme="dark"] .filter-card-title,
+html[data-theme="dark"] .sidebar-title,
+html[data-theme="dark"] .portal-card-title,
+html[data-theme="dark"] .ops-header-title,
+html[data-theme="dark"] .sort-header-link,
+html[data-theme="dark"] .notif-modal-title,
+html[data-theme="dark"] .notif-item-title,
+html[data-theme="dark"] .notif-admin-title-area h2,
+html[data-theme="dark"] .admin-card-title,
+html[data-theme="dark"] .settings-header h2,
+html[data-theme="dark"] .settings-card-header h3,
+html[data-theme="dark"] .summary-value,
+html[data-theme="dark"] .tools-card-title,
+html[data-theme="dark"] .msg-summary-value,
+html[data-theme="dark"] .msg-flow-card-title {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .settings-data-table td {
+  color: #e2e8f0 !important;
+  border-color: var(--dm-border-subtle) !important;
+}
+
+/* Quarantine Calendar Grid & Badges */
+html[data-theme="dark"] .quarantine-kpi-label {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .quarantine-calendar-grid {
+  background: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .quarantine-day-header {
+  background: var(--dm-surface-2) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .quarantine-day-header.weekend {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .quarantine-day-cell.other-month {
+  background: #0d1424 !important;
+  opacity: 0.45 !important;
+}
+
+html[data-theme="dark"] .quarantine-day-cell.today {
+  background: rgba(2, 132, 199, 0.16) !important;
+  box-shadow: inset 0 0 0 1.5px #38bdf8 !important;
+}
+
+html[data-theme="dark"] .quarantine-day-cell.selected {
+  background: rgba(37, 99, 235, 0.24) !important;
+  box-shadow: inset 0 0 0 2px #60a5fa !important;
+}
+
+html[data-theme="dark"] .quarantine-day-num {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .quarantine-day-cell.today .quarantine-day-num {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .quarantine-count-badge {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border: 1px solid rgba(248, 113, 113, 0.35) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .quarantine-count-badge:hover {
+  background: rgba(239, 68, 68, 0.32) !important;
+  color: #fecaca !important;
+}
+
+html[data-theme="dark"] .quarantine-sub-tag.virus {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .quarantine-sub-tag.spam {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"] .quarantine-sub-tag.mcp {
+  background: rgba(139, 92, 246, 0.22) !important;
+  color: #c4b5fd !important;
+}
+
 html[data-theme="dark"] .quarantine-kpi-card,
 html[data-theme="dark"] .quarantine-calendar-card,
 html[data-theme="dark"] .quarantine-day-cell,
