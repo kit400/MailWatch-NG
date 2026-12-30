@@ -1,9 +1,9 @@
 {
-  "version": "6.3.0",
+  "version": "6.4.0",
   "name": "EFA-NG / MailWatch-NG",
-  "release_date": "2026-12-29",
-  "title": "EFA-NG 6.3.0 Released",
-  "short_description": "Lightweight Mobile Frontend (PWA) with auto-detect Switch/Stay prompt, Blocked messages default view & 1-tap release; permanent fix for SpamAssassin 4.0.1 TXREP +1,200+ runaway score bug with auto-sanitization; and OpenDKIM-to-SpamAssassin bridge fixing false DKIM_INVALID on large (>100-250 KB) messages.",
+  "release_date": "2026-12-30",
+  "title": "EFA-NG 6.4.0 Released",
+  "short_description": "Full Dark Theme & Automatic OS System Theme Detection (Auto / Light / Dark): zero-FOUC dark UI across Desktop, Login, Mobile PWA, all Admin tools & Reports, automatic ECharts/Chart.js dark mode, quick top-bar switcher, and cross-device profile sync.",
   "changelog_url": "https://efa-ng.space.ua/docs/08-changelog",
   "upgrade_command": "dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd",
   "instructions": "Option 1 (Interactive CLI Console): Run 'eFa-Configure' via SSH and select '13) Update System & Packages'. Option 2 (Direct Shell Command): dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd"
