@@ -925,6 +925,33 @@ html[data-theme="dark"] .sidebar-dropdown.active > a {
   border-color: rgba(96, 165, 250, 0.4) !important;
 }
 
+html[data-theme="dark"] .sidebar-submenu li a:hover,
+html[data-theme="dark"] .sidebar-submenu li.is-active a {
+  background: rgba(37, 99, 235, 0.22) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .filter-bar-action-btn {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .filter-bar-action-btn:hover {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .reportGraph:not(#trafficgraph),
+html[data-theme="dark"] .lineGraph:not(#trafficgraph),
+html[data-theme="dark"] .chart-echarts:not(#trafficgraph) {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+  box-shadow: var(--dm-shadow) !important;
+}
+
 html[data-theme="dark"] .sidebar-dropdown.active > a:after {
   color: #60a5fa !important;
 }
