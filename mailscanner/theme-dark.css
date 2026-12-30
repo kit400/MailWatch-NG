@@ -730,6 +730,38 @@ html[data-theme="dark"] table div[style*="background: #e2e8f0"] {
   background: var(--dm-surface-2) !important;
 }
 
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f8fafc"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background: #f8fafc"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f1f5f9"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background: #f1f5f9"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#fff"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background: #fff"] {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f8fafc"] a,
+html[data-theme="dark"] .report-table-toolbar div[style*="background: #f8fafc"] a,
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f1f5f9"] a,
+html[data-theme="dark"] .report-table-toolbar div[style*="background: #f1f5f9"] a {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f8fafc"] a:hover,
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f1f5f9"] a:hover {
+  background: var(--dm-surface-3) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f8fafc"] a[style*="background:#0f172a"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background: #f8fafc"] a[style*="background:#0f172a"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f1f5f9"] a[style*="background:#0f172a"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f8fafc"] a[style*="background:#2563eb"],
+html[data-theme="dark"] .report-table-toolbar div[style*="background:#f1f5f9"] a[style*="background:#2563eb"] {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
 html[data-theme="dark"] .report-table-toolbar a[style*="background:#f1f5f9"],
 html[data-theme="dark"] .report-table-toolbar a[style*="background: #f1f5f9"],
 html[data-theme="dark"] .report-table-toolbar a[style*="background:#fff"],
