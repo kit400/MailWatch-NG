@@ -648,10 +648,50 @@ html[data-theme="dark"] table.reportTable > tbody > tr:nth-child(odd) {
   background-color: #151f32 !important;
 }
 
+/* Override legacy HTML bgcolor attributes on report/box/detail tables (e.g. rep_total_mail_by_date.php) */
+html[data-theme="dark"] .report-table-toolbar-title {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .report-table-toolbar-count {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] table.boxtable tr[bgcolor],
+html[data-theme="dark"] table.reportTable tr[bgcolor],
+html[data-theme="dark"] table.maildetail tr[bgcolor],
+html[data-theme="dark"] table.mailwatch tr[bgcolor],
+html[data-theme="dark"] table.boxtable td[bgcolor],
+html[data-theme="dark"] table.reportTable td[bgcolor],
+html[data-theme="dark"] table.maildetail td[bgcolor],
+html[data-theme="dark"] table.mailwatch td[bgcolor] {
+  background-color: #111827 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] table.boxtable tbody tr:nth-child(even) td,
+html[data-theme="dark"] table.reportTable tbody tr:nth-child(even) td {
+  background-color: #151f32 !important;
+}
+
+html[data-theme="dark"] table.boxtable tbody tr:nth-child(odd) td,
+html[data-theme="dark"] table.reportTable tbody tr:nth-child(odd) td {
+  background-color: #111827 !important;
+}
+
 html[data-theme="dark"] .table-background:hover td,
 html[data-theme="dark"] table.mail tr:hover td,
+html[data-theme="dark"] table.boxtable tbody tr:hover td,
 html[data-theme="dark"] table.reportTable tbody tr:hover td {
   background-color: var(--dm-surface-2) !important;
+}
+
+html[data-theme="dark"] .mw-drilldown-link {
+  color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .mw-drilldown-link:hover {
+  color: #93c5fd !important;
 }
 
 html[data-theme="dark"] .reportTable > tbody > tr > th.white,
