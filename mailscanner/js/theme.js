@@ -161,7 +161,10 @@
             if (s && s.type === 'pie') {
               return {
                 label: { color: isDark ? '#cbd5e1' : '#334155' },
-                itemStyle: { borderColor: isDark ? '#111827' : '#ffffff' }
+                itemStyle: {
+                  borderColor: isDark ? 'rgba(226, 232, 240, 0.32)' : '#ffffff',
+                  borderWidth: isDark ? 1 : 2
+                }
               };
             }
             if (s && s.type === 'gauge') {
