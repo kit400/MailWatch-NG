@@ -7161,19 +7161,30 @@ svg.mw-svg-bell path {
     background: #eff6ff;
 }
 
+#menu .mytools-item-link,
 .mytools-item-link {
     flex: 1;
     min-width: 0;
     display: flex !important;
-    align-items: center;
-    gap: 9px;
-    padding: 7px 8px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 10px !important;
+    padding: 7px 10px !important;
     text-decoration: none !important;
     color: #1e293b !important;
     font-size: 12.5px !important;
     font-weight: 500;
     border: none !important;
     background: transparent !important;
+}
+
+.mytools-item-link .dropdown-icon {
+    width: 18px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .mytools-item-row.active .mytools-item-link {
