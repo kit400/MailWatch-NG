@@ -722,9 +722,21 @@ html[data-theme="dark"] .dash-widget-body td[style*="color: #64748b"] {
 }
 
 html[data-theme="dark"] .table-background:nth-child(odd),
+html[data-theme="dark"] .table-background:nth-child(odd) td,
 html[data-theme="dark"] .blackwhitelist > tbody > tr:nth-child(odd),
+html[data-theme="dark"] .blackwhitelist > tbody > tr:nth-child(odd) td,
 html[data-theme="dark"] table.reportTable > tbody > tr:nth-child(odd) {
+  background-color: var(--dm-surface) !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .table-background:nth-child(even),
+html[data-theme="dark"] .table-background:nth-child(even) td,
+html[data-theme="dark"] .blackwhitelist > tbody > tr:nth-child(even),
+html[data-theme="dark"] .blackwhitelist > tbody > tr:nth-child(even) td,
+html[data-theme="dark"] table.reportTable > tbody > tr:nth-child(even) {
   background-color: #151f32 !important;
+  color: #e2e8f0 !important;
 }
 
 /* Override legacy HTML bgcolor attributes on report/box/detail tables (e.g. rep_total_mail_by_date.php) */
