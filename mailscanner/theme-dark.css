@@ -368,6 +368,25 @@ html[data-theme="dark"] .jump-box input[type="text"] {
   color: var(--dm-text) !important;
 }
 
+html[data-theme="dark"] .jump-label,
+html[data-theme="dark"] .jump-label .mw-svg-icon {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .jump-box input[type="text"]::placeholder {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .header-logo-img,
+html[data-theme="dark"] .login-logo-container img,
+html[data-theme="dark"] .login .center img,
+html[data-theme="dark"] .pwdreset .mw-logo img {
+  background: rgba(241, 245, 249, 0.94);
+  padding: 4px 8px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
 html[data-theme="dark"] .widget-header,
 html[data-theme="dark"] .widget-subheader {
   background: var(--dm-surface-2) !important;
@@ -375,12 +394,63 @@ html[data-theme="dark"] .widget-subheader {
   color: var(--dm-text) !important;
 }
 
+html[data-theme="dark"] .card-table {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .card-table td {
+  color: #e2e8f0 !important;
+  border-bottom: 1px solid var(--dm-border-subtle) !important;
+  background: transparent !important;
+}
+
+html[data-theme="dark"] .card-table tr:last-child td {
+  border-bottom: none !important;
+}
+
+html[data-theme="dark"] .card-table td:first-child {
+  color: #cbd5e1 !important;
+  font-weight: 500;
+}
+
+html[data-theme="dark"] .card-table td[style*="color: #64748b"],
+html[data-theme="dark"] .card-table td[style*="color:#64748b"] {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .card-table td a {
+  color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .card-table td a:hover {
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .card-table .mw-threat-tooltip {
+  color: #fda4af !important;
+  border-bottom-color: rgba(253, 164, 175, 0.5) !important;
+}
+
+html[data-theme="dark"] span.status-running,
+html[data-theme="dark"] span.no {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+}
+
+html[data-theme="dark"] span.status-stopped,
+html[data-theme="dark"] span.yes {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+}
+
 html[data-theme="dark"] .badge-count,
 html[data-theme="dark"] .user-cabinet-lang,
 html[data-theme="dark"] .cabinet-btn-profile {
   background: var(--dm-surface-2) !important;
-  border-color: var(--dm-border) !important;
-  color: var(--dm-text) !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
 }
 
 /* Main Navigation Bar */
