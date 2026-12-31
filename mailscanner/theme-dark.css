@@ -377,14 +377,20 @@ html[data-theme="dark"] .jump-box input[type="text"]::placeholder {
   color: #94a3b8 !important;
 }
 
-html[data-theme="dark"] .header-logo-img,
-html[data-theme="dark"] .login-logo-container img,
-html[data-theme="dark"] .login .center img,
-html[data-theme="dark"] .pwdreset .mw-logo img {
-  background: rgba(241, 245, 249, 0.94);
-  padding: 4px 8px;
-  border-radius: 8px;
-  box-sizing: border-box;
+.mw-logo-dark {
+  display: none !important;
+}
+
+html[data-theme="dark"] .mw-logo-light {
+  display: none !important;
+}
+
+html[data-theme="dark"] .mw-logo-dark {
+  display: inline-block !important;
+}
+
+html[data-theme="dark"] .header-logo-img.mw-logo-dark {
+  display: block !important;
 }
 
 html[data-theme="dark"] .widget-header,

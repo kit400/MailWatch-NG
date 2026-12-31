@@ -95,7 +95,7 @@ echo "\n    " . mw_theme_head_assets() . '
     ' . ((defined('SESSION_TIMEOUT') && SESSION_TIMEOUT > 0) ? 'enableTimeoutNotice(' . SESSION_TIMEOUT . ');' : '') . '
 </script>
 <div class="login">
-    <div class="center login-logo-container"><img src=".' . IMAGES_DIR . MW_LOGO . '" alt="' . __('mwlogo99') . '" class="login-logo-img"></div>
+    <div class="center login-logo-container">' . mw_logo_img_html(__('mwlogo99'), 'login-logo-img') . '</div>
     <h1>' . __('mwlogin01') . '</h1>
     <div class="inner-container">';
 if (file_exists(__DIR__ . '/conf.php')) {

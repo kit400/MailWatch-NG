@@ -298,7 +298,7 @@ if (defined('PWD_RESET') && PWD_RESET === true) {
         </div>
         <div class="pwdreset">
             <div class="mw-logo">
-                <img src="<?php echo '.' . IMAGES_DIR . MW_LOGO; ?>" alt="<?php echo __('mwlogo99'); ?>">
+                <?php echo mw_logo_img_html(__('mwlogo99')); ?>
             </div>
             <div class="border-rounded">
                 <h1><?php echo __('title63'); ?></h1>

@@ -604,6 +604,33 @@ function mw_theme_head_assets()
 }
 
 /**
+ * Render theme-aware logo markup (uses native transparent -dark variant in Dark Mode if available).
+ *
+ * @param string $alt
+ * @param string $class
+ * @return string
+ */
+function mw_logo_img_html($alt, $class = '')
+{
+    $logo = defined('MW_LOGO') ? MW_LOGO : 'mailwatch-logo.png';
+    $imgDir = defined('IMAGES_DIR') ? IMAGES_DIR : '/images/';
+    $darkLogo = preg_replace('/(\.[^.]+)$/', '-dark$1', $logo);
+    $hasDark = ($darkLogo !== $logo) && is_file(__DIR__ . $imgDir . $darkLogo);
+    $altEsc = htmlspecialchars((string)$alt, ENT_QUOTES, 'UTF-8');
+    $clsBase = trim((string)$class);
+
+    if ($hasDark) {
+        $lightCls = trim($clsBase . ' mw-logo-light');
+        $darkCls = trim($clsBase . ' mw-logo-dark');
+        return '<img src=".' . $imgDir . $logo . '" alt="' . $altEsc . '" class="' . htmlspecialchars($lightCls, ENT_QUOTES, 'UTF-8') . '">'
+            . '<img src=".' . $imgDir . $darkLogo . '" alt="' . $altEsc . '" class="' . htmlspecialchars($darkCls, ENT_QUOTES, 'UTF-8') . '">';
+    }
+
+    $clsAttr = $clsBase !== '' ? ' class="' . htmlspecialchars($clsBase, ENT_QUOTES, 'UTF-8') . '"' : '';
+    return '<img src=".' . $imgDir . $logo . '" alt="' . $altEsc . '"' . $clsAttr . '>';
+}
+
+/**
  * @param string $title
  * @param int    $refresh
  * @param bool   $cacheable
@@ -737,7 +764,7 @@ function html_start($title, $refresh = 0, $cacheable = true, $report = false)
     echo '      <div class="header-col header-col-user">' . "\n";
     echo '        <div class="header-brand-box">' . "\n";
     echo '          <div class="header-brand-top">' . "\n";
-    echo '            <a href="index.php" class="logo"><img src=".' . IMAGES_DIR . MW_LOGO . '" alt="' . __('mailwatchtitle03') . '" class="header-logo-img"></a>' . "\n";
+    echo '            <a href="index.php" class="logo">' . mw_logo_img_html(__('mailwatchtitle03'), 'header-logo-img') . '</a>' . "\n";
     echo '          </div>' . "\n";
     echo '          <div class="jump-box">' . "\n";
     echo '            <form action="./detail.php">' . "\n";
