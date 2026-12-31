@@ -228,7 +228,7 @@ html[data-theme="dark"] select:disabled,
 html[data-theme="dark"] textarea:disabled,
 html[data-theme="dark"] .form-control:disabled {
   background-color: var(--dm-surface-2) !important;
-  color: #64748b !important;
+  color: var(--dm-muted) !important;
 }
 
 html[data-theme="dark"] input[type="submit"],
@@ -1774,6 +1774,27 @@ html[data-theme="dark"] .avatar-preset-label:hover,
 html[data-theme="dark"] .tools-list li a:hover {
   background: var(--dm-surface-3) !important;
   color: #ffffff !important;
+}
+
+html[data-theme="dark"] .preset-name {
+  color: var(--dm-text-2) !important;
+  font-weight: 500;
+}
+
+html[data-theme="dark"] .preview-caption {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .avatar-preset-label.is-selected {
+  border-color: var(--dm-accent) !important;
+  background: var(--dm-surface-3) !important;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.28) !important;
+}
+
+html[data-theme="dark"] .avatar-preset-label.is-selected .preset-name,
+html[data-theme="dark"] .avatar-preset-label:hover .preset-name {
+  color: var(--dm-text) !important;
+  font-weight: 600;
 }
 
 html[data-theme="dark"] .tools-list li a,
