@@ -129,6 +129,8 @@ html[data-theme="dark"] {
   --dm-surface: #111827;
   --dm-surface-2: #1e293b;
   --dm-surface-3: #273549;
+  --dm-surface-zebra: #151f32;
+  --dm-input-bg: #0f172a;
   --dm-border: #2d3b52;
   --dm-border-subtle: #1f2937;
   --dm-text: #f1f5f9;
@@ -182,7 +184,7 @@ html[data-theme="dark"] hr {
 html[data-theme="dark"] code,
 html[data-theme="dark"] pre,
 html[data-theme="dark"] kbd {
-  background-color: #1e293b !important;
+  background-color: var(--dm-surface-2) !important;
   color: #e2e8f0 !important;
   border-color: var(--dm-border) !important;
 }
@@ -202,7 +204,7 @@ html[data-theme="dark"] .form-control,
 html[data-theme="dark"] .filter-select,
 html[data-theme="dark"] .filter-input,
 html[data-theme="dark"] .dash-select {
-  background-color: #0f172a !important;
+  background-color: var(--dm-input-bg) !important;
   color: var(--dm-text) !important;
   border-color: var(--dm-border) !important;
 }
@@ -225,7 +227,7 @@ html[data-theme="dark"] input:disabled,
 html[data-theme="dark"] select:disabled,
 html[data-theme="dark"] textarea:disabled,
 html[data-theme="dark"] .form-control:disabled {
-  background-color: #1e293b !important;
+  background-color: var(--dm-surface-2) !important;
   color: #64748b !important;
 }
 
@@ -272,7 +274,7 @@ html[data-theme="dark"] .pwdreset {
 html[data-theme="dark"] .login .center,
 html[data-theme="dark"] .login-logo-container,
 html[data-theme="dark"] .pwdreset .mw-logo {
-  background: #0f172a !important;
+  background: var(--dm-input-bg) !important;
   border-bottom: 1px solid var(--dm-border-subtle);
 }
 
@@ -363,7 +365,7 @@ html[data-theme="dark"] .header-toggle-btn:hover {
 html[data-theme="dark"] .compact-jump-input,
 html[data-theme="dark"] .jump-box form,
 html[data-theme="dark"] .jump-box input[type="text"] {
-  background: #0f172a !important;
+  background: var(--dm-input-bg) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
 }
@@ -735,7 +737,7 @@ html[data-theme="dark"] .table-background:nth-child(even) td,
 html[data-theme="dark"] .blackwhitelist > tbody > tr:nth-child(even),
 html[data-theme="dark"] .blackwhitelist > tbody > tr:nth-child(even) td,
 html[data-theme="dark"] table.reportTable > tbody > tr:nth-child(even) {
-  background-color: #151f32 !important;
+  background-color: var(--dm-surface-zebra) !important;
   color: #e2e8f0 !important;
 }
 
@@ -756,18 +758,18 @@ html[data-theme="dark"] table.boxtable td[bgcolor],
 html[data-theme="dark"] table.reportTable td[bgcolor],
 html[data-theme="dark"] table.maildetail td[bgcolor],
 html[data-theme="dark"] table.mailwatch td[bgcolor] {
-  background-color: #111827 !important;
+  background-color: var(--dm-surface) !important;
   color: #e2e8f0 !important;
 }
 
 html[data-theme="dark"] table.boxtable tbody tr:nth-child(even) td,
 html[data-theme="dark"] table.reportTable tbody tr:nth-child(even) td {
-  background-color: #151f32 !important;
+  background-color: var(--dm-surface-zebra) !important;
 }
 
 html[data-theme="dark"] table.boxtable tbody tr:nth-child(odd) td,
 html[data-theme="dark"] table.reportTable tbody tr:nth-child(odd) td {
-  background-color: #111827 !important;
+  background-color: var(--dm-surface) !important;
 }
 
 html[data-theme="dark"] .table-background:hover td,
@@ -905,18 +907,18 @@ html[data-theme="dark"] .autorelease {
 /* MailWatch Maillog Row Semantic Colors (Rich Dark Tints) */
 html[data-theme="dark"] table.mail tr.clean,
 html[data-theme="dark"] table.mail tr.clean td {
-  background-color: #111827 !important;
+  background-color: var(--dm-surface) !important;
   color: #e2e8f0 !important;
 }
 
 html[data-theme="dark"] table.mail tr.clean:nth-child(even),
 html[data-theme="dark"] table.mail tr.clean:nth-child(even) td {
-  background-color: #151f32 !important;
+  background-color: var(--dm-surface-zebra) !important;
 }
 
 html[data-theme="dark"] table.mail tr.clean:hover,
 html[data-theme="dark"] table.mail tr.clean:hover td {
-  background-color: #1e293b !important;
+  background-color: var(--dm-surface-2) !important;
 }
 
 html[data-theme="dark"] table.mail tr.spam,
@@ -980,7 +982,7 @@ html[data-theme="dark"] table.mail tr.blacklisted td {
 
 html[data-theme="dark"] table.mail tr.notscanned,
 html[data-theme="dark"] table.mail tr.notscanned td {
-  background-color: #1e293b !important;
+  background-color: var(--dm-surface-2) !important;
   color: #94a3b8 !important;
 }
 
@@ -994,7 +996,7 @@ html[data-theme="dark"] .legend-item {
 }
 
 html[data-theme="dark"] .legend-pill.clean {
-  background: #1e293b !important;
+  background: var(--dm-surface-2) !important;
   border-color: #475569 !important;
   color: #e2e8f0 !important;
 }
@@ -1612,14 +1614,31 @@ html[data-theme="dark"] .add-rule-card {
   color: var(--dm-text) !important;
 }
 
+html[data-theme="dark"] .dash-tab-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .dash-tab-btn:hover {
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .dash-tab-btn.active {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
 html[data-theme="dark"] .dash-kpi-card {
-  background: #162033 !important;
+  background: var(--dm-surface) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
 }
 
 html[data-theme="dark"] .dash-kpi-card:hover {
-  background: #1b2840 !important;
+  background: var(--dm-surface-2) !important;
 }
 
 html[data-theme="dark"] .dash-page-title,
@@ -1774,7 +1793,7 @@ html[data-theme="dark"] .tools-card-sub {
 }
 
 html[data-theme="dark"] .whitelist-quick-examples code {
-  background: #0f172a !important;
+  background: var(--dm-input-bg) !important;
   border-color: var(--dm-border) !important;
   color: #93c5fd !important;
 }
@@ -1800,13 +1819,13 @@ html[data-theme="dark"] .gmail-auth-entry {
 
 html[data-theme="dark"] .msg-header-container,
 html[data-theme="dark"] .msg-header-view {
-  background: #0f172a !important;
+  background: var(--dm-input-bg) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
 }
 
 html[data-theme="dark"] .msg-header-tabs {
-  background: #0b1120 !important;
+  background: var(--dm-bg) !important;
   border: 1px solid var(--dm-border) !important;
 }
 
@@ -1850,7 +1869,7 @@ html[data-theme="dark"] .msg-header-tab:hover {
 }
 
 html[data-theme="dark"] .msg-flow-val code {
-  background: #1e293b !important;
+  background: var(--dm-surface-2) !important;
   color: #93c5fd !important;
   border: 1px solid var(--dm-border) !important;
 }
@@ -2118,7 +2137,7 @@ html[data-theme="dark"] .opt-group-box {
 }
 
 html[data-theme="dark"] .lists-modern-table tbody tr:nth-child(even) td {
-  background: #141d2e !important;
+  background: var(--dm-surface-zebra) !important;
 }
 
 html[data-theme="dark"] .lists-hero-title,
@@ -2138,7 +2157,7 @@ html[data-theme="dark"] .form-group-item label {
 }
 
 html[data-theme="dark"] .form-input-modern {
-  background: #0f172a !important;
+  background: var(--dm-input-bg) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
 }
@@ -2312,7 +2331,7 @@ html[data-theme="dark"] .dmarc-dropzone.dragover {
 }
 
 html[data-theme="dark"] .dmarc-file-input {
-  background: #0f172a !important;
+  background: var(--dm-input-bg) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
 }
@@ -2487,7 +2506,7 @@ html[data-theme="dark"] .rules-toolbar input[type="text"].search-input,
 html[data-theme="dark"] .rules-toolbar .search-input,
 html[data-theme="dark"] .rules-toolbar select.filter-select,
 html[data-theme="dark"] .rules-toolbar .filter-select {
-  background: #0f172a !important;
+  background: var(--dm-input-bg) !important;
   border-color: var(--dm-border) !important;
   color: var(--dm-text) !important;
 }
@@ -2534,13 +2553,13 @@ html[data-theme="dark"] ::-webkit-scrollbar {
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: #0b1120;
+  background: var(--dm-bg);
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-thumb {
   background: #334155;
   border-radius: 5px;
-  border: 2px solid #0b1120;
+  border: 2px solid var(--dm-bg);
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {

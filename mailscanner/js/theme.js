@@ -109,86 +109,147 @@
     }
   }
 
-  function styleAxis(axisList, isDark) {
+  function readThemePalette(isDark) {
+    var cs = window.getComputedStyle ? window.getComputedStyle(document.documentElement) : null;
+    var pick = function (name, fallback) {
+      if (!cs) return fallback;
+      var v = (cs.getPropertyValue(name) || '').trim();
+      return v || fallback;
+    };
+    if (isDark) {
+      return {
+        text: pick('--dm-text', '#f1f5f9'),
+        text2: pick('--dm-text-2', '#cbd5e1'),
+        muted: pick('--dm-muted', '#94a3b8'),
+        border: pick('--dm-border', '#334155'),
+        surface: pick('--dm-surface', '#111827'),
+        splitLine: pick('--dm-surface-2', '#1e293b')
+      };
+    }
+    return {
+      text: pick('--text-primary', '#1e293b'),
+      text2: pick('--text-secondary', '#334155'),
+      muted: pick('--text-muted', '#475569'),
+      border: pick('--border-color', '#cbd5e1'),
+      surface: pick('--bg-card', '#ffffff'),
+      splitLine: '#f1f5f9'
+    };
+  }
+
+  function styleAxis(axisList, isDark, pal) {
     if (!axisList) return undefined;
     var arr = Array.isArray(axisList) ? axisList : [axisList];
     return arr.map(function (ax) {
       var upd = {
-        axisLabel: { color: isDark ? '#94a3b8' : '#475569' },
-        axisLine: { lineStyle: { color: isDark ? '#334155' : '#cbd5e1' } },
-        nameTextStyle: { color: isDark ? '#94a3b8' : '#475569' }
+        axisLabel: { color: pal.muted },
+        axisLine: { lineStyle: { color: pal.border } },
+        nameTextStyle: { color: pal.muted }
       };
       if (!ax || ax.splitLine === undefined || (ax.splitLine && ax.splitLine.show !== false)) {
-        upd.splitLine = { lineStyle: { color: isDark ? '#1e293b' : '#f1f5f9' } };
+        upd.splitLine = { lineStyle: { color: isDark ? pal.splitLine : '#f1f5f9' } };
       }
       return upd;
     });
   }
 
+  function patchSingleEChart(inst, resolved) {
+    if (!inst || (inst.isDisposed && inst.isDisposed())) return;
+    if (inst.__mwPatching) return;
+    var isDark = (resolved === 'dark');
+    var pal = readThemePalette(isDark);
+    try {
+      var cur = inst.getOption() || {};
+      var patch = {
+        backgroundColor: 'transparent',
+        textStyle: { color: pal.text2 },
+        tooltip: {
+          backgroundColor: isDark ? pal.surface : 'rgba(255, 255, 255, 0.96)',
+          borderColor: pal.border,
+          textStyle: { color: pal.text }
+        }
+      };
+      if (cur.title && cur.title.length) {
+        patch.title = cur.title.map(function () {
+          return {
+            textStyle: { color: pal.text },
+            subtextStyle: { color: pal.muted }
+          };
+        });
+      }
+      if (cur.legend && cur.legend.length) {
+        patch.legend = cur.legend.map(function () {
+          return {
+            textStyle: { color: pal.text2 },
+            inactiveColor: pal.muted,
+            pageTextStyle: { color: pal.muted }
+          };
+        });
+      }
+      if (cur.xAxis && cur.xAxis.length) {
+        patch.xAxis = styleAxis(cur.xAxis, isDark, pal);
+      }
+      if (cur.yAxis && cur.yAxis.length) {
+        patch.yAxis = styleAxis(cur.yAxis, isDark, pal);
+      }
+      if (cur.series && cur.series.length) {
+        patch.series = cur.series.map(function (s) {
+          if (s && s.type === 'pie') {
+            return {
+              label: { color: pal.text2 },
+              itemStyle: {
+                borderColor: isDark ? 'rgba(226, 232, 240, 0.32)' : '#ffffff',
+                borderWidth: isDark ? 1 : 2
+              }
+            };
+          }
+          if (s && s.type === 'gauge') {
+            return {
+              detail: { color: pal.text },
+              title: { color: pal.muted },
+              axisLabel: { color: pal.muted }
+            };
+          }
+          return {};
+        });
+      }
+      inst.__mwPatching = true;
+      inst.setOption(patch, false, true);
+      inst.__mwPatching = false;
+    } catch (e) {
+      inst.__mwPatching = false;
+    }
+  }
+
   function applyEChartsTheme(resolved) {
     if (typeof window.echarts === 'undefined' || !window.echarts.getInstanceByDom) return;
-    var isDark = (resolved === 'dark');
     var nodes = document.querySelectorAll('[_echarts_instance_]');
     for (var i = 0; i < nodes.length; i++) {
       try {
         var inst = window.echarts.getInstanceByDom(nodes[i]);
-        if (!inst || inst.isDisposed && inst.isDisposed()) continue;
-        var cur = inst.getOption() || {};
-        var patch = {
-          backgroundColor: 'transparent',
-          textStyle: { color: isDark ? '#cbd5e1' : '#334155' },
-          tooltip: {
-            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.96)',
-            borderColor: isDark ? '#334155' : '#e2e8f0',
-            textStyle: { color: isDark ? '#f1f5f9' : '#1e293b' }
-          }
-        };
-        if (cur.title && cur.title.length) {
-          patch.title = cur.title.map(function () {
-            return {
-              textStyle: { color: isDark ? '#f1f5f9' : '#1e293b' },
-              subtextStyle: { color: isDark ? '#94a3b8' : '#64748b' }
-            };
-          });
-        }
-        if (cur.legend && cur.legend.length) {
-          patch.legend = cur.legend.map(function () {
-            return {
-              textStyle: { color: isDark ? '#cbd5e1' : '#475569' },
-              pageTextStyle: { color: isDark ? '#94a3b8' : '#64748b' }
-            };
-          });
-        }
-        if (cur.xAxis && cur.xAxis.length) {
-          patch.xAxis = styleAxis(cur.xAxis, isDark);
-        }
-        if (cur.yAxis && cur.yAxis.length) {
-          patch.yAxis = styleAxis(cur.yAxis, isDark);
-        }
-        if (cur.series && cur.series.length) {
-          patch.series = cur.series.map(function (s) {
-            if (s && s.type === 'pie') {
-              return {
-                label: { color: isDark ? '#cbd5e1' : '#334155' },
-                itemStyle: {
-                  borderColor: isDark ? 'rgba(226, 232, 240, 0.32)' : '#ffffff',
-                  borderWidth: isDark ? 1 : 2
-                }
-              };
-            }
-            if (s && s.type === 'gauge') {
-              return {
-                detail: { color: isDark ? '#f1f5f9' : '#1e293b' },
-                title: { color: isDark ? '#94a3b8' : '#64748b' },
-                axisLabel: { color: isDark ? '#94a3b8' : '#64748b' }
-              };
-            }
-            return {};
-          });
-        }
-        inst.setOption(patch, false, true);
+        patchSingleEChart(inst, resolved);
       } catch (e) {}
     }
+  }
+
+  function hookEChartsInit() {
+    if (typeof window.echarts === 'undefined' || !window.echarts.init || window.echarts.__mwHooked) return;
+    var origInit = window.echarts.init;
+    window.echarts.init = function () {
+      var inst = origInit.apply(this, arguments);
+      if (inst && typeof inst.setOption === 'function' && !inst.__mwSetOptionHooked) {
+        var origSetOption = inst.setOption;
+        inst.setOption = function () {
+          var res = origSetOption.apply(this, arguments);
+          if (!inst.__mwPatching) {
+            patchSingleEChart(inst, resolveTheme(getSavedMode()));
+          }
+          return res;
+        };
+        inst.__mwSetOptionHooked = true;
+      }
+      return inst;
+    };
+    window.echarts.__mwHooked = true;
   }
 
   function applyChartJsTheme(resolved) {
@@ -306,24 +367,39 @@
     }
   }
 
-  // Re-apply chart themes once DOM & deferred inline chart scripts finish running
+  // Re-apply chart themes once DOM & async/AJAX chart scripts finish running
   function onReady() {
+    hookEChartsInit();
     var mode = getSavedMode();
     var resolved = resolveTheme(mode);
     updateThemeUI(mode, resolved);
     applyEChartsTheme(resolved);
     applyChartJsTheme(resolved);
-    // Second pass after short delay to catch async/animated charts (e.g. dashboard widgets)
-    setTimeout(function () {
-      var r = resolveTheme(getSavedMode());
-      applyEChartsTheme(r);
-      applyChartJsTheme(r);
-    }, 250);
-    setTimeout(function () {
-      var r = resolveTheme(getSavedMode());
-      applyEChartsTheme(r);
-      applyChartJsTheme(r);
-    }, 900);
+
+    // Watch for asynchronously inserted AJAX charts (e.g. dashboard widgets, widget refresh)
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var obsTimer = null;
+      var observer = new MutationObserver(function () {
+        hookEChartsInit();
+        if (obsTimer) clearTimeout(obsTimer);
+        obsTimer = setTimeout(function () {
+          var r = resolveTheme(getSavedMode());
+          applyEChartsTheme(r);
+          applyChartJsTheme(r);
+        }, 120);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    // Delayed passes to catch deferred script execution
+    [250, 900, 2000].forEach(function (ms) {
+      setTimeout(function () {
+        hookEChartsInit();
+        var r = resolveTheme(getSavedMode());
+        applyEChartsTheme(r);
+        applyChartJsTheme(r);
+      }, ms);
+    });
   }
 
   if (document.readyState === 'loading') {

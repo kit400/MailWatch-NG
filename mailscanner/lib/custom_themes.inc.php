@@ -558,6 +558,19 @@ function mw_hex_to_rgb_str($hex)
 }
 
 /**
+ * Blend two #rrggbb colors (ratio 0..1 of $hex2 into $hex1) for subtle zebra striping.
+ */
+function mw_hex_mix($hex1, $hex2, $ratio)
+{
+    $h1 = ltrim((string)$hex1, '#');
+    $h2 = ltrim((string)$hex2, '#');
+    $r = (int)round(hexdec(substr($h1, 0, 2)) * (1 - $ratio) + hexdec(substr($h2, 0, 2)) * $ratio);
+    $g = (int)round(hexdec(substr($h1, 2, 2)) * (1 - $ratio) + hexdec(substr($h2, 2, 2)) * $ratio);
+    $b = (int)round(hexdec(substr($h1, 4, 2)) * (1 - $ratio) + hexdec(substr($h2, 4, 2)) * $ratio);
+    return sprintf('#%02x%02x%02x', max(0, min(255, $r)), max(0, min(255, $g)), max(0, min(255, $b)));
+}
+
+/**
  * Deterministically compile a validated custom theme into a safe <style> block.
  * Every emitted value is strictly verified against #RRGGBB or hardcoded allowlists;
  * ZERO raw user text ever enters the stylesheet.
@@ -584,6 +597,7 @@ function mw_compile_custom_theme_css(array $theme)
     $hspamRgb = mw_hex_to_rgb_str($c['highspam']);
     $virusRgb = mw_hex_to_rgb_str($c['virus']);
     $accentRgb = mw_hex_to_rgb_str($c['accent']);
+    $zebraHex = mw_hex_mix($c['surface'], $c['surface_alt'], 0.35);
 
     $isDark = ($t['base'] === 'dark');
     $rowAlpha = $isDark ? '0.18' : '0.14';
@@ -595,6 +609,8 @@ function mw_compile_custom_theme_css(array $theme)
         . "  --dm-surface: {$c['surface']};\n"
         . "  --dm-surface-2: {$c['surface_alt']};\n"
         . "  --dm-surface-3: {$c['border']};\n"
+        . "  --dm-surface-zebra: {$zebraHex};\n"
+        . "  --dm-input-bg: {$c['bg']};\n"
         . "  --dm-border: {$c['border']};\n"
         . "  --dm-border-subtle: {$c['border']};\n"
         . "  --dm-text: {$c['text']};\n"
