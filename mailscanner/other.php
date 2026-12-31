@@ -16,176 +16,47 @@ html_start(__('toolslinks10'), 0, false, false);
 $virusScanner = get_conf_var('VirusScanners');
 $userType = $_SESSION['user_type'] ?? 'U';
 $isAdmin = ('A' === $userType);
+$username = (string)($_SESSION['myusername'] ?? '');
+$availableTools = mw_get_available_tools($userType);
+$favToolIds = mw_get_user_favorite_tool_ids($username, $userType);
+$favSet = array_flip($favToolIds);
+$favCount = count($favToolIds);
 ?>
 
 <div class="tools-links-container">
 
   <!-- Left Column: Tools -->
   <div class="tools-card">
-    <div class="tools-card-header">
-      <span class="tools-card-icon"><?php echo mw_icon('tools', '', 18); ?></span>
-      <h3 class="tools-card-title"><?php echo __('tools10'); ?></h3>
+    <div class="tools-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="tools-card-icon"><?php echo mw_icon('tools', '', 18); ?></span>
+        <h3 class="tools-card-title"><?php echo __('tools10'); ?></h3>
+        <?php echo mw_new_badge('6.6.0'); ?>
+      </div>
+      <span class="tools-fav-pill" id="otherFavCountPill" title="Pinned tools appear in the My Tools menu in the top navigation bar">
+        <?php echo $favCount > 0 ? ('★ ' . $favCount . ' in My Tools') : '☆ Click star to pin to My Tools'; ?>
+      </span>
     </div>
     <ul class="tools-list">
-      <li>
-        <a href="user_manager.php">
-          <span class="tool-item-icon"><?php echo mw_icon('users', '', 16); ?></span>
-          <span><?php echo __('usermgnt10'); ?></span>
-        </a>
-      </li>
-      <li>
-        <a href="mobile.php">
-          <span class="tool-item-icon"><?php echo mw_icon('globe', '', 16); ?></span>
-          <span><?php echo (__('mobileview10', false) ?: 'Mobile Frontend (PWA)'); ?></span>
-          <?php echo mw_new_badge('6.3.0'); ?>
-        </a>
-      </li>
-
-      <?php if ($isAdmin || 'D' === $userType): ?>
-      <li>
-        <a href="dmarc_analyzer.php">
-          <span class="tool-item-icon"><?php echo mw_icon('shield', '', 16); ?></span>
-          <span>DMARC Report Analyzer</span>
-          <?php echo mw_new_badge('6.0.10'); ?>
-        </a>
-      </li>
-      <?php endif; ?>
-
-      <?php if ($isAdmin): ?>
-      <li>
-        <a href="settings.php">
-          <span class="tool-item-icon"><?php echo mw_icon('shield', '', 16); ?></span>
-          <span><?php echo (__('systemsettings10', false) ?: 'System Settings &amp; Security'); ?></span>
-        </a>
-      </li>
-      <li>
-        <a href="dnsbl.php">
-          <span class="tool-item-icon"><?php echo mw_icon('globe', '', 16); ?></span>
-          <span><?php echo (__('dnsblmanagement10', false) ?: 'DNSBL / RBL &amp; Unbound DNS'); ?></span>
-          <?php echo mw_new_badge('6.0.9'); ?>
-        </a>
-      </li>
-      <li>
-        <a href="dcc.php">
-          <span class="tool-item-icon"><?php echo mw_icon('shield', '', 16); ?></span>
-          <span><?php echo (__('dccmanagement10', false) ?: 'DCC Management'); ?></span>
-          <?php echo mw_new_badge('6.0.12'); ?>
-        </a>
-      </li>
-      <li>
-        <a href="threat_intel.php">
-          <span class="tool-item-icon"><?php echo mw_icon('globe', '', 16); ?></span>
-          <span><?php echo (__('threatintel10', false) ?: 'Community Threat Intelligence'); ?></span>
-          <?php echo mw_new_badge('6.1.0'); ?>
-        </a>
-      </li>
-      <li>
-        <a href="sasl.php">
-          <span class="tool-item-icon"><?php echo mw_icon('lock', '', 16); ?></span>
-          <span><?php echo (__('saslmanagement10', false) ?: 'SASL Authentication &amp; Users'); ?></span>
-          <?php echo mw_new_badge('6.0.11'); ?>
-        </a>
-      </li>
-      <li>
-        <a href="system_notifications.php">
-          <span class="tool-item-icon"><?php echo mw_icon('broadcast', '', 16); ?></span>
-          <span><?php echo (__('notifications10', false) ?: 'System Notifications &amp; Broadcast'); ?></span>
-        </a>
-      </li>
-      <li>
-        <a href="alerts.php">
-          <span class="tool-item-icon"><?php echo mw_icon('broadcast', '', 16); ?></span>
-          <span><?php echo (__('adminalerts10', false) ?: 'Admin Alerts &amp; Health Monitor'); ?></span>
-          <?php echo mw_new_badge('6.2.0'); ?>
-        </a>
-      </li>
-
-      <?php
-      if (preg_match('/sophos/i', $virusScanner)) {
-          echo '<li><a href="sophos_status.php"><span class="tool-item-icon">' . mw_icon('shield', '', 16) . '</span><span>' . __('avsophosstatus10') . '</span></a></li>';
-      }
-      if (preg_match('/f-secure-12/i', $virusScanner)) {
-          echo '<li><a href="f-secure12_status.php"><span class="tool-item-icon">' . mw_icon('shield', '', 16) . '</span><span>' . __('avfsecure12status10') . '</span></a></li>';
-      }
-      if (preg_match('/f-secured?(?!-12)/i', $virusScanner)) {
-          echo '<li><a href="f-secure_status.php"><span class="tool-item-icon">' . mw_icon('shield', '', 16) . '</span><span>' . __('avfsecurestatus10') . '</span></a></li>';
-      }
-      if (preg_match('/clam/i', $virusScanner)) {
-          echo '<li><a href="clamav_status.php"><span class="tool-item-icon">' . mw_icon('shield', '', 16) . '</span><span>' . __('avclamavstatus10') . '</span></a></li>';
-      }
-      if (preg_match('/mcafee/i', $virusScanner)) {
-          echo '<li><a href="mcafee_status.php"><span class="tool-item-icon">' . mw_icon('shield', '', 16) . '</span><span>' . __('avmcafeestatus10') . '</span></a></li>';
-      }
-      if (preg_match('/f-prot/i', $virusScanner)) {
-          echo '<li><a href="f-prot_status.php"><span class="tool-item-icon">' . mw_icon('shield', '', 16) . '</span><span>' . __('avfprotstatus10') . '</span></a></li>';
-      }
+      <?php foreach ($availableTools as $tool):
+          $isFav = isset($favSet[$tool['id']]);
+          $tidEsc = htmlspecialchars($tool['id'], ENT_QUOTES, 'UTF-8');
+          $urlEsc = htmlspecialchars($tool['url'], ENT_QUOTES, 'UTF-8');
       ?>
-
-      <li>
-        <a href="mysql_status.php">
-          <span class="tool-item-icon"><?php echo mw_icon('database', '', 16); ?></span>
-          <span><?php echo __('mysqldatabasestatus10'); ?></span>
-          <?php echo mw_new_badge('6.0.13'); ?>
+      <li class="tool-fav-row">
+        <a href="<?php echo $urlEsc; ?>" class="tool-fav-link">
+          <span class="tool-item-icon"><?php echo mw_icon($tool['icon'], '', 16); ?></span>
+          <span><?php echo $tool['title']; ?></span>
+          <?php if ($tool['new_in'] !== '') { echo mw_new_badge($tool['new_in']); } ?>
         </a>
+        <button type="button"
+                class="tool-fav-btn<?php echo $isFav ? ' is-fav' : ''; ?>"
+                data-tool-id="<?php echo $tidEsc; ?>"
+                aria-pressed="<?php echo $isFav ? 'true' : 'false'; ?>"
+                title="<?php echo $isFav ? 'Remove from My Tools' : 'Add to My Tools (Favorites)'; ?>"
+                onclick="if(window.mwFavTools)window.mwFavTools.toggle('<?php echo $tidEsc; ?>', event)"><?php echo $isFav ? '★' : '☆'; ?></button>
       </li>
-      <li>
-        <a href="msconfig.php">
-          <span class="tool-item-icon"><?php echo mw_icon('search', '', 16); ?></span>
-          <span><?php echo __('viewconfms10'); ?></span>
-        </a>
-      </li>
-      <?php if (defined('MSRE') && MSRE === true): ?>
-      <li>
-        <a href="msre_index.php">
-          <span class="tool-item-icon"><?php echo mw_icon('edit', '', 16); ?></span>
-          <span><?php echo __('editmsrules10'); ?></span>
-        </a>
-      </li>
-      <?php endif; ?>
-
-      <?php if (!DISTRIBUTED_SETUP && true === get_conf_truefalse('UseSpamAssassin')): ?>
-      <li>
-        <a href="bayes_info.php">
-          <span class="tool-item-icon"><?php echo mw_icon('brain', '', 16); ?></span>
-          <span><?php echo __('spamassassinbayesdatabaseinfo10'); ?></span>
-        </a>
-      </li>
-      <li>
-        <a href="sa_lint.php">
-          <span class="tool-item-icon"><?php echo mw_icon('info', '', 16); ?></span>
-          <span>SpamAssassin Lint (Test)</span>
-        </a>
-      </li>
-      <li>
-        <a href="ms_lint.php">
-          <span class="tool-item-icon"><?php echo mw_icon('info', '', 16); ?></span>
-          <span>MailScanner Lint (Test)</span>
-        </a>
-      </li>
-      <li>
-        <a href="sa_rules_update.php">
-          <span class="tool-item-icon"><?php echo mw_icon('clock', '', 16); ?></span>
-          <span><?php echo __('updatesadesc10'); ?></span>
-        </a>
-      </li>
-      <?php endif; ?>
-
-      <?php if (!DISTRIBUTED_SETUP && true === get_conf_truefalse('MCPChecks')): ?>
-      <li>
-        <a href="mcp_rules_update.php">
-          <span class="tool-item-icon"><?php echo mw_icon('clock', '', 16); ?></span>
-          <span><?php echo __('updatemcpdesc10'); ?></span>
-        </a>
-      </li>
-      <?php endif; ?>
-
-      <li>
-        <a href="geoip_update.php">
-          <span class="tool-item-icon"><?php echo mw_icon('dashboard', '', 16); ?></span>
-          <span><?php echo __('updategeoip10'); ?></span>
-        </a>
-      </li>
-      <?php endif; ?>
+      <?php endforeach; ?>
     </ul>
   </div>
 

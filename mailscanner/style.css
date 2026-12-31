@@ -7007,6 +7007,208 @@ svg.mw-svg-bell path {
     font-weight: 600;
 }
 
+/* Favorite Tools (other.php stars + top-nav My Tools dropdown) */
+.tools-fav-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.tools-list li.tool-fav-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.15s ease;
+}
+
+.tools-list li.tool-fav-row:last-child {
+    border-bottom: none;
+}
+
+.tools-list li.tool-fav-row:hover {
+    background: #f8fafc;
+}
+
+.tools-list li.tool-fav-row a.tool-fav-link {
+    flex: 1;
+    min-width: 0;
+    border-bottom: none;
+}
+
+.tools-list li.tool-fav-row a.tool-fav-link:hover {
+    background: transparent;
+}
+
+.tool-fav-btn {
+    flex-shrink: 0;
+    margin-right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.tool-fav-btn:hover {
+    background: #fef3c7;
+    border-color: #fde68a;
+    color: #d97706;
+    transform: scale(1.08);
+}
+
+.tool-fav-btn.is-fav {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+.nav-mytools-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+#menu .nav-mytools-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#menu .nav-mytools-toggle:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+#menu .nav-mytools-dropdown.active > .nav-mytools-toggle {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.nav-mytools-star {
+    display: inline-flex;
+    align-items: center;
+    color: #f59e0b;
+}
+
+.nav-mytools-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(245, 158, 11, 0.18);
+    color: #b45309;
+}
+
+.nav-dropdown-mytools {
+    left: 0 !important;
+    right: auto !important;
+    min-width: 265px !important;
+    max-width: 320px;
+    padding: 6px !important;
+}
+
+.mytools-empty {
+    padding: 12px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #64748b;
+    text-align: center;
+}
+
+.mytools-item-row {
+    display: flex;
+    align-items: center;
+    border-radius: 7px;
+    transition: background 0.12s ease;
+}
+
+.mytools-item-row:hover {
+    background: #f1f5f9;
+}
+
+.mytools-item-row.active {
+    background: #eff6ff;
+}
+
+.mytools-item-link {
+    flex: 1;
+    min-width: 0;
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 8px !important;
+    text-decoration: none !important;
+    color: #1e293b !important;
+    font-size: 12.5px !important;
+    font-weight: 500;
+    border: none !important;
+    background: transparent !important;
+}
+
+.mytools-item-row.active .mytools-item-link {
+    color: #1d4ed8 !important;
+    font-weight: 700;
+}
+
+.mytools-item-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mytools-unpin-btn {
+    flex-shrink: 0;
+    margin-right: 4px;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s ease;
+}
+
+.mytools-unpin-btn:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
 .mw-menu-badge-new {
     margin-left: auto;
     display: inline-flex;

@@ -523,6 +523,7 @@ function disableBrowserCache()
 }
 
 require_once __DIR__ . '/lib/custom_themes.inc.php';
+require_once __DIR__ . '/lib/favorite_tools.inc.php';
 
 /**
  * Normalize theme mode value to 'auto', 'light', 'dark', or 'custom:<slug>'.
@@ -1668,6 +1669,12 @@ function mw_icon($name, $extraClass = '', $size = 16)
         case 'book':
             $body = '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>';
             break;
+        case 'star':
+            $body = '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>';
+            break;
+        case 'palette':
+            $body = '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>';
+            break;
         case 'tools':
         case 'wrench':
         default:
@@ -1712,7 +1719,7 @@ function printNavBar()
         if (SHOW_DOC === true) {
             $nav['docs.php'] = ['title' => __('documentation03'), 'icon' => mw_icon('book', 'nav-icon', 15)];
         }
-        $nonAdminToolsNew = ('D' === ($_SESSION['user_type'] ?? '')) ? ['6.0.10', '6.3.0'] : ['6.3.0'];
+        $nonAdminToolsNew = ('D' === ($_SESSION['user_type'] ?? '')) ? ['6.0.10', '6.3.0', '6.5.0', '6.6.0'] : ['6.3.0', '6.5.0', '6.6.0'];
         $nav['other.php'] = [
             'title' => __('toolslinks03'),
             'icon' => mw_icon('tools', 'nav-icon', 15),
@@ -1753,6 +1760,59 @@ function printNavBar()
 
         echo "<li{$liClassAttr}><a href=\"$url\">{$icon}<span class=\"nav-text\">$desc</span>{$navBadge}</a></li>\n";
     }
+
+    // 0b. Personal "My Tools" Dropdown (Favorite Tools pinned from other.php -> Tools)
+    $currScriptNav = basename($_SERVER['SCRIPT_FILENAME']);
+    $myFavTools = !empty($rawUsername) ? mw_get_user_favorite_tools($rawUsername, $_SESSION['user_type'] ?? 'U') : [];
+    $isMyToolsActive = false;
+    foreach ($myFavTools as $ft) {
+        if ($ft['url'] === $currScriptNav) {
+            $isMyToolsActive = true;
+            break;
+        }
+    }
+    $myToolsNewBadge = mw_section_new_badge(['6.6.0'], 'mw-nav-badge-new');
+    $favCount = count($myFavTools);
+    echo '<li class="nav-item nav-mytools-dropdown' . ($isMyToolsActive ? ' active' : '') . '" id="navMyToolsDropdown">' . "\n";
+    echo '  <button type="button" class="nav-mytools-toggle" onclick="toggleNavDropdown(\'navMyToolsMenu\')" title="My Favorite Tools">' . "\n";
+    echo '    <span class="nav-mytools-star">' . mw_icon('star', 'nav-icon', 15) . '</span>' . "\n";
+    echo '    <span class="nav-text">My Tools</span>' . "\n";
+    echo '    <span class="nav-mytools-count" id="mwMyToolsCount"' . ($favCount > 0 ? '' : ' style="display:none;"') . '>' . $favCount . '</span>' . "\n";
+    if ($myToolsNewBadge !== '') {
+        echo '    ' . $myToolsNewBadge . "\n";
+    }
+    echo '    <span class="nav-caret">' . mw_icon('caret', '', 10) . '</span>' . "\n";
+    echo '  </button>' . "\n";
+    echo '  <div class="nav-dropdown-menu nav-dropdown-mytools" id="navMyToolsMenu">' . "\n";
+    echo '    <div class="dropdown-category-title">★ My Favorite Tools' . mw_new_badge('6.6.0') . '</div>' . "\n";
+    echo '    <div id="mwMyToolsList">' . "\n";
+    if (empty($myFavTools)) {
+        echo '      <div class="mytools-empty">No favorite tools pinned yet.<br>Click <strong>☆</strong> next to any tool in <em>Tools &amp; Links</em> to add it here.</div>' . "\n";
+    } else {
+        foreach ($myFavTools as $ft) {
+            $ftAct = ($ft['url'] === $currScriptNav) ? ' active' : '';
+            $ftIdEsc = htmlspecialchars($ft['id'], ENT_QUOTES, 'UTF-8');
+            $ftUrlEsc = htmlspecialchars($ft['url'], ENT_QUOTES, 'UTF-8');
+            echo '      <div class="mytools-item-row' . $ftAct . '" data-fav-tool="' . $ftIdEsc . '">' . "\n";
+            echo '        <a href="' . $ftUrlEsc . '" class="mytools-item-link">' . "\n";
+            echo '          <span class="dropdown-icon">' . mw_icon($ft['icon'], '', 15) . '</span>' . "\n";
+            echo '          <span class="mytools-item-title">' . $ft['title'] . '</span>' . "\n";
+            echo '        </a>' . "\n";
+            echo '        <button type="button" class="mytools-unpin-btn" onclick="if(window.mwFavTools)window.mwFavTools.toggle(\'' . $ftIdEsc . '\', event)" title="Remove from My Tools">✕</button>' . "\n";
+            echo '      </div>' . "\n";
+        }
+    }
+    echo '    </div>' . "\n";
+    echo '    <div class="dropdown-divider"></div>' . "\n";
+    echo '    <a href="other.php" class="dropdown-item mytools-manage-link">' . "\n";
+    echo '      <span class="dropdown-icon">' . mw_icon('tools', '', 15) . '</span>' . "\n";
+    echo '      <div class="dropdown-item-text">' . "\n";
+    echo '        <div class="dropdown-item-title">Manage in Tools &amp; Links</div>' . "\n";
+    echo '        <div class="dropdown-item-sub">Pin or unpin your favorite tools</div>' . "\n";
+    echo '      </div>' . "\n";
+    echo '    </a>' . "\n";
+    echo '  </div>' . "\n";
+    echo '</li>' . "\n";
 
     // Flexible spacer to push User and Settings controls to the right (LibreNMS style)
     echo '<li class="nav-spacer" style="margin-left: auto;"></li>' . "\n";
@@ -1866,7 +1926,7 @@ function printNavBar()
         $adminPages = ['settings.php', 'user_manager.php', 'system_notifications.php', 'alerts.php', 'sf_version.php', 'mysql_status.php', 'msconfig.php', 'msre_index.php', 'msre_edit.php', 'bayes_info.php', 'grey.php', 'other.php', 'dnsbl.php', 'dcc.php', 'dmarc_analyzer.php', 'sasl.php', 'threat_intel.php'];
         $currScript = basename($_SERVER['SCRIPT_FILENAME']);
         $isGearActive = in_array($currScript, $adminPages, true);
-        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13', '6.1.0', '6.2.0', '6.3.0'];
+        $adminToolsNewVersions = ['6.0.9', '6.0.10', '6.0.11', '6.0.12', '6.0.13', '6.1.0', '6.2.0', '6.3.0', '6.5.0', '6.6.0'];
         $gearNewBadge = mw_section_new_badge($adminToolsNewVersions, 'mw-nav-badge-new');
         $toolsDropdownNewBadge = mw_section_new_badge($adminToolsNewVersions, '');
 
@@ -2071,12 +2131,77 @@ function printNavBar()
      }
  }
  document.addEventListener("click", function(e) {
-     if (!e.target.closest(".nav-user-dropdown, .nav-gear-dropdown, .nav-theme-dropdown")) {
+     if (!e.target.closest(".nav-user-dropdown, .nav-gear-dropdown, .nav-theme-dropdown, .nav-mytools-dropdown")) {
          document.querySelectorAll(".nav-dropdown-menu").forEach(function(m) {
              m.classList.remove("is-open");
          });
      }
  });
+ window.mwFavTools = (function() {
+     var currPage = ' . json_encode(basename($_SERVER['SCRIPT_FILENAME'])) . ';
+     function renderMenu(items) {
+         var listEl = document.getElementById("mwMyToolsList");
+         var cntEl = document.getElementById("mwMyToolsCount");
+         if (cntEl) {
+             cntEl.textContent = String(items.length);
+             cntEl.style.display = items.length > 0 ? "" : "none";
+         }
+         if (!listEl) return;
+         if (!items.length) {
+             listEl.innerHTML = "<div class=\"mytools-empty\">No favorite tools pinned yet.<br>Click <strong>☆</strong> next to any tool in <em>Tools &amp; Links</em> to add it here.</div>";
+             return;
+         }
+         var html = "";
+         for (var i = 0; i < items.length; i++) {
+             var it = items[i];
+             var act = (it.url === currPage) ? " active" : "";
+             var idEsc = String(it.id || "").replace(/["\'<>]/g, "");
+             var urlEsc = String(it.url || "").replace(/["\'<>]/g, "");
+             html += "<div class=\"mytools-item-row" + act + "\" data-fav-tool=\"" + idEsc + "\">"
+                  + "<a href=\"" + urlEsc + "\" class=\"mytools-item-link\">"
+                  + "<span class=\"dropdown-icon\">" + (it.icon_html || "") + "</span>"
+                  + "<span class=\"mytools-item-title\">" + (it.title || "") + "</span>"
+                  + "</a>"
+                  + "<button type=\"button\" class=\"mytools-unpin-btn\" onclick=\"if(window.mwFavTools)window.mwFavTools.toggle(\x27" + idEsc + "\x27, event)\" title=\"Remove from My Tools\">✕</button>"
+                  + "</div>";
+         }
+         listEl.innerHTML = html;
+     }
+     function syncOtherPage(ids) {
+         var set = {};
+         for (var i = 0; i < ids.length; i++) set[ids[i]] = true;
+         var btns = document.querySelectorAll(".tool-fav-btn[data-tool-id]");
+         for (var j = 0; j < btns.length; j++) {
+             var tid = btns[j].getAttribute("data-tool-id");
+             var on = !!set[tid];
+             btns[j].classList.toggle("is-fav", on);
+             btns[j].setAttribute("aria-pressed", on ? "true" : "false");
+             btns[j].setAttribute("title", on ? "Remove from My Tools" : "Add to My Tools (Favorites)");
+             btns[j].textContent = on ? "★" : "☆";
+         }
+         var pill = document.getElementById("otherFavCountPill");
+         if (pill) {
+             pill.textContent = ids.length > 0 ? ("★ " + ids.length + " in My Tools") : "☆ Click star to pin to My Tools";
+         }
+     }
+     return {
+         toggle: function(toolId, ev) {
+             if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+             var token = window.MW_THEME_TOKEN || "";
+             fetch("favorite_tools.php", {
+                 method: "POST",
+                 credentials: "same-origin",
+                 headers: { "Content-Type": "application/json" },
+                 body: JSON.stringify({ action: "toggle", tool_id: toolId, token: token })
+             }).then(function(r) { return r.json(); }).then(function(res) {
+                 if (res && res.ok) {
+                     renderMenu(res.items || []);
+                     syncOtherPage(res.ids || []);
+                 }
+             }).catch(function() {});
+         }
+     };
+ })();
  </script>
  </td>
  </tr>';

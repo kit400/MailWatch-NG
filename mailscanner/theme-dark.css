@@ -1776,6 +1776,92 @@ html[data-theme="dark"] .tools-list li a:hover {
   color: #ffffff !important;
 }
 
+/* Favorite Tools ("My Tools" Nav Menu + other.php star buttons) */
+html[data-theme="dark"] #menu .nav-mytools-toggle {
+  color: var(--dm-text-2) !important;
+  background: transparent !important;
+}
+
+html[data-theme="dark"] #menu .nav-mytools-toggle:hover {
+  background: var(--dm-surface-2) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] #menu .nav-mytools-dropdown.active > .nav-mytools-toggle {
+  background: rgba(37, 99, 235, 0.22) !important;
+  color: var(--dm-accent) !important;
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+html[data-theme="dark"] .nav-mytools-count {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .tools-fav-pill {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .tools-list li.tool-fav-row {
+  border-bottom-color: var(--dm-border-subtle) !important;
+}
+
+html[data-theme="dark"] .tools-list li.tool-fav-row:hover {
+  background: var(--dm-surface-2) !important;
+}
+
+html[data-theme="dark"] .tools-list li.tool-fav-row a.tool-fav-link:hover {
+  background: transparent !important;
+  color: var(--dm-accent) !important;
+}
+
+html[data-theme="dark"] .tool-fav-btn {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .tool-fav-btn:hover {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  color: #fbbf24 !important;
+}
+
+html[data-theme="dark"] .tool-fav-btn.is-fav {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  color: #fbbf24 !important;
+}
+
+html[data-theme="dark"] .mytools-empty {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .mytools-item-row:hover {
+  background: var(--dm-surface-2) !important;
+}
+
+html[data-theme="dark"] .mytools-item-row.active {
+  background: rgba(37, 99, 235, 0.22) !important;
+}
+
+html[data-theme="dark"] .mytools-item-link {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .mytools-item-row.active .mytools-item-link {
+  color: var(--dm-accent) !important;
+}
+
+html[data-theme="dark"] .mytools-unpin-btn {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .mytools-unpin-btn:hover {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #fca5a5 !important;
+}
+
 html[data-theme="dark"] .preset-name {
   color: var(--dm-text-2) !important;
   font-weight: 500;
