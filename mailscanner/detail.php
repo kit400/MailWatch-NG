@@ -168,12 +168,6 @@ for ($f = 0; $f < $result->field_count; ++$f) {
     if ('DMARC:' === $fieldn) {
         $row[$f] = format_email_auth_badge('dmarc', $rawAuth['dmarc']);
     }
-    if ($isDmarcReport && $fieldn === __('subject04')) {
-        $row[$f] = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
-            . '<span>' . $row[$f] . '</span>'
-            . '<a class="btn-action-badge noprint" style="background:#1f6cb0;color:#fff;border-color:#1f6cb0;text-decoration:none;white-space:nowrap;" href="' . $dmarcAnalyzerUrl . '" title="Parse &amp; analyze DMARC aggregate report attachment">📊 Analyze DMARC Report</a>'
-            . '</div>';
-    }
     if ($fieldn === __('receivedfrom04')) {
         $ctiBadgeHtml = '';
         $ctiIp = trim((string)($row['raw_clientip_field'] ?? ''));
@@ -302,6 +296,12 @@ for ($f = 0; $f < $result->field_count; ++$f) {
     }
     if ($fieldn === __('subject04')) {
         $row[$f] = htmlspecialchars(getUTF8String(decode_header($row[$f])));
+        if ($isDmarcReport) {
+            $row[$f] = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
+                . '<span>' . $row[$f] . '</span>'
+                . '<a class="btn-action-badge noprint" style="background:#1f6cb0;color:#fff;border-color:#1f6cb0;text-decoration:none;white-space:nowrap;" href="' . $dmarcAnalyzerUrl . '" title="Parse &amp; analyze DMARC aggregate report attachment">📊 Analyze DMARC Report</a>'
+                . '</div>';
+        }
     }
     if ($fieldn === __('spamrep04')) {
         $row[$f] = format_spam_report($row[$f]);

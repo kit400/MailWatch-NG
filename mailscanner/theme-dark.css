@@ -661,9 +661,12 @@ html[data-theme="dark"] table.useredit th,
 html[data-theme="dark"] table.detail th,
 html[data-theme="dark"] table.status th,
 html[data-theme="dark"] th.heading,
-html[data-theme="dark"] td.heading {
+html[data-theme="dark"] td.heading,
+html[data-theme="dark"] td.heading-w175,
+html[data-theme="dark"] td.titleReport,
+html[data-theme="dark"] td.message {
   background: var(--dm-surface-2) !important;
-  color: var(--dm-text) !important;
+  color: var(--dm-text-2) !important;
   border-color: var(--dm-border) !important;
 }
 
@@ -1629,6 +1632,22 @@ html[data-theme="dark"] .settings-alert.alert-danger {
 /* ==========================================================================
    9. Message Detail: Header Tabs & Visual Delivery Flow
    ========================================================================== */
+html[data-theme="dark"] .gmail-auth-entry {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .msg-header-container,
+html[data-theme="dark"] .msg-header-view {
+  background: #0f172a !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .msg-header-tabs {
+  background: #0b1120 !important;
+  border: 1px solid var(--dm-border) !important;
+}
+
 html[data-theme="dark"] .msg-header-toolbar,
 html[data-theme="dark"] .msg-summary-card,
 html[data-theme="dark"] .msg-flow-card,
@@ -1639,8 +1658,30 @@ html[data-theme="dark"] .msg-headers-parsed {
   color: var(--dm-text) !important;
 }
 
+html[data-theme="dark"] .msg-flow-chain-title {
+  color: var(--dm-text) !important;
+  border-bottom-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .msg-flow-chain {
+  border-left-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .msg-flow-card-header {
+  border-bottom-color: var(--dm-border-subtle) !important;
+}
+
+html[data-theme="dark"] .msg-summary-sub,
+html[data-theme="dark"] .msg-flow-card-meta {
+  color: var(--dm-muted) !important;
+}
+
 html[data-theme="dark"] .msg-header-tab {
   color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .msg-header-tab:hover {
+  color: var(--dm-text) !important;
 }
 
 html[data-theme="dark"] .msg-header-tab.active,
