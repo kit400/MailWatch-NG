@@ -637,7 +637,7 @@ foreach ($effValsRaw as $idx => $val) {
       <?php if ($analysis['cnf_snippet'] !== ''): ?>
       <div class="mydb-cnf-box">
         <div class="mydb-cnf-head">
-          <span>📝 Suggested Configuration Snippet (<code>/etc/my.cnf.d/99-efa-tuning.cnf</code>)</span>
+          <span>📝 Suggested Configuration Snippet (<code>/etc/my.cnf.d/zz-efa-tuning.cnf</code>)</span>
           <button type="button" class="mydb-copy-btn" onclick="copyCnfSnippet(this)">📋 Copy Config</button>
         </div>
         <pre class="mydb-cnf-pre" id="mydbCnfPre"><?php echo htmlspecialchars($analysis['cnf_snippet']); ?></pre>
