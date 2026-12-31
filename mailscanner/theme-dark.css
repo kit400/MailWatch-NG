@@ -2057,6 +2057,42 @@ html[data-theme="dark"] .ti-privacy-box {
   color: #e0f2fe !important;
 }
 
+html[data-theme="dark"] .ti-card-body,
+html[data-theme="dark"] .ti-card-body li,
+html[data-theme="dark"] .ti-card-body label[style*="color:#334155"],
+html[data-theme="dark"] .ti-card-body label[style*="color:#1e293b"] {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .ti-card-body strong {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .ti-card-body div[style*="background:#f8fafc"],
+html[data-theme="dark"] .ti-card-body div[style*="background: #f8fafc"] {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .ti-card-body div[style*="color:#64748b"],
+html[data-theme="dark"] .ti-card-body span[style*="color:#64748b"],
+html[data-theme="dark"] .ti-mode-option div[style*="color:#64748b"] {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .ti-card-body div[style*="background:#fef2f2"] {
+  background: rgba(185, 28, 28, 0.22) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #fecaca !important;
+}
+
+html[data-theme="dark"] .ti-card-body div[style*="background:#f0fdf4"] {
+  background: rgba(6, 95, 70, 0.24) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #a7f3d0 !important;
+}
+
 html[data-theme="dark"] .ti-mode-option:hover,
 html[data-theme="dark"] .dnsbl-mode-card:hover {
   background: var(--dm-surface-2) !important;
