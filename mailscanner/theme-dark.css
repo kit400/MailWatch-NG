@@ -1313,6 +1313,80 @@ html[data-theme="dark"] .notif-form-checkboxes {
   color: var(--dm-text) !important;
 }
 
+html[data-theme="dark"] .notif-admin-table td {
+  background: transparent !important;
+  border-bottom-color: var(--dm-border-subtle) !important;
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .notif-admin-table tr.is-inactive {
+  background: rgba(15, 23, 42, 0.55) !important;
+  opacity: 0.78 !important;
+}
+
+html[data-theme="dark"] .notif-admin-table .table-desc {
+  color: var(--dm-text-2) !important;
+}
+
+html[data-theme="dark"] .notif-admin-table .ver-sub,
+html[data-theme="dark"] .notif-admin-table .table-date {
+  color: var(--dm-muted) !important;
+}
+
+html[data-theme="dark"] .notif-admin-table .table-changelog-link {
+  color: var(--dm-accent) !important;
+}
+
+html[data-theme="dark"] .type-pill.badge-release {
+  background: rgba(14, 165, 233, 0.18) !important;
+  color: #7dd3fc !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+}
+
+html[data-theme="dark"] .type-pill.badge-danger {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+}
+
+html[data-theme="dark"] .type-pill.badge-warning {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+}
+
+html[data-theme="dark"] .type-pill.badge-info {
+  background: rgba(99, 102, 241, 0.2) !important;
+  color: #c7d2fe !important;
+  border: 1px solid rgba(129, 140, 248, 0.4) !important;
+}
+
+html[data-theme="dark"] .type-pill.badge-tip {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+}
+
+html[data-theme="dark"] .audience-badge,
+html[data-theme="dark"] .read-count-pill,
+html[data-theme="dark"] .status-btn.inactive {
+  background: var(--dm-surface-2) !important;
+  color: var(--dm-text-2) !important;
+  border: 1px solid var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .status-btn.active {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+}
+
+html[data-theme="dark"] .btn-broadcast {
+  background: rgba(37, 99, 235, 0.22) !important;
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
 html[data-theme="dark"] .notif-item {
   background: var(--dm-surface) !important;
   border-color: var(--dm-border-subtle) !important;
