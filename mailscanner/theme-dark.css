@@ -1183,18 +1183,45 @@ html[data-theme="dark"] .filter-history-chip {
   border-color: var(--dm-border) !important;
 }
 
-html[data-theme="dark"] .history-chip-text {
+html[data-theme="dark"] .history-chip-text,
+html[data-theme="dark"] .history-item-summary {
   color: #e2e8f0 !important;
 }
 
-html[data-theme="dark"] .history-chip-apply {
+html[data-theme="dark"] .history-item-card {
+  background: var(--dm-surface) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .history-item-card:hover {
+  background: var(--dm-surface-2) !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] .history-chip-apply,
+html[data-theme="dark"] .history-btn-apply {
   background: rgba(37, 99, 235, 0.24) !important;
-  border: 1px solid rgba(96, 165, 250, 0.45) !important;
+  border: 1px solid rgba(96, 165, 250, 0.48) !important;
   color: #93c5fd !important;
 }
 
-html[data-theme="dark"] .history-chip-apply:hover {
+html[data-theme="dark"] .history-chip-apply:hover,
+html[data-theme="dark"] .history-btn-apply:hover {
   background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .history-btn-save,
+html[data-theme="dark"] .history-clear-btn {
+  background: var(--dm-surface-2) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .history-btn-save:hover,
+html[data-theme="dark"] .history-clear-btn:hover {
+  background: var(--dm-surface-3) !important;
   color: #ffffff !important;
 }
 
