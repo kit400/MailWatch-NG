@@ -36,15 +36,26 @@ $mode = strtolower(trim((string)($data['theme'] ?? 'auto')));
 if ($mode === 'default' || $mode === 'system') {
     $mode = 'auto';
 }
-if (!in_array($mode, ['auto', 'light', 'dark'], true)) {
+$username = (string)($_SESSION['myusername'] ?? '');
+$isCustom = false;
+if (strpos($mode, 'custom:') === 0) {
+    $slug = substr($mode, 7);
+    if (!preg_match('/^[a-z0-9\-]{2,64}$/', $slug) || $username === '' || mw_get_user_custom_theme($username, $slug) === null) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Custom theme not found for this user']);
+        dbclose();
+        exit;
+    }
+    $isCustom = true;
+} elseif (!in_array($mode, ['auto', 'light', 'dark'], true)) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Invalid theme value']);
     dbclose();
     exit;
 }
 
-$username = (string)($_SESSION['myusername'] ?? '');
 if ($username !== '') {
+    mw_ensure_user_custom_themes_table();
     $prefs = get_user_preferences($username);
     $prefs['theme'] = $mode;
     save_user_preferences($username, $prefs);
@@ -63,5 +74,5 @@ setcookie('MW_THEME', $mode, [
 ]);
 $_COOKIE['MW_THEME'] = $mode;
 
-echo json_encode(['ok' => true, 'theme' => $mode]);
+echo json_encode(['ok' => true, 'theme' => $mode, 'reload' => $isCustom]);
 dbclose();

@@ -66,10 +66,13 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
                     $defaultDashboard = 'dashboard.php';
                 }
 
-                // Whitelist theme
+                // Whitelist theme (built-in or user's own installed custom:<slug>)
                 $allowedThemes = ['auto', 'light', 'dark'];
                 if (!in_array($theme, $allowedThemes, true)) {
-                    $theme = 'auto';
+                    $isValidCustom = (strpos($theme, 'custom:') === 0 && mw_get_user_custom_theme($username, substr($theme, 7)) !== null);
+                    if (!$isValidCustom) {
+                        $theme = 'auto';
+                    }
                 }
 
                 // Save preferences
@@ -205,12 +208,19 @@ $availableDashboards = [
     'reports.php'    => ['name' => 'Reports & Analytics',    'desc' => 'Reports sidebar and statistical breakdowns',         'icon' => '📈'],
 ];
 
-// Available themes
+// Available themes (built-in + user's personal installed custom themes)
 $availableThemes = [
     'auto'  => ['name' => '🖥️ Auto (System Default)', 'desc' => 'Automatically follows your OS / browser Light or Dark theme', 'badge' => 'Recommended'],
     'light' => ['name' => '☀️ Light Theme', 'desc' => 'Standard EFA-NG high-contrast clean light theme', 'badge' => 'Classic'],
     'dark'  => ['name' => '🌙 Dark Theme', 'desc' => 'High-contrast dark mode for desktop, charts & mobile', 'badge' => 'Active'],
 ];
+foreach (mw_get_user_custom_themes($username) as $uct) {
+    $availableThemes['custom:' . $uct['slug']] = [
+        'name' => '🎨 ' . $uct['name'] . ' (Custom ' . ucfirst($uct['base']) . ')',
+        'desc' => $uct['description'] ?: 'Personal installed custom theme',
+        'badge' => 'Custom',
+    ];
+}
 
 // Page Header
 html_start('My Settings &amp; Profile');
@@ -374,7 +384,12 @@ html_start('My Settings &amp; Profile');
               </option>
             <?php endforeach; ?>
           </select>
-          <span class="form-hint">Choose Auto to match your OS theme automatically, or lock Light / Dark mode. Synced across Desktop &amp; Mobile.</span>
+          <span class="form-hint">Choose Auto to match your OS theme automatically, lock Light / Dark, or install community themes.</span>
+          <div style="margin-top:8px;">
+            <a href="themes.php" class="btn btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;">
+              🎨 Browse Theme Gallery &amp; Import Custom Themes <?php echo mw_new_badge('6.5.0'); ?>
+            </a>
+          </div>
         </div>
 
         <div class="card-footer-actions">

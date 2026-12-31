@@ -527,8 +527,10 @@ function disableBrowserCache()
  * @param bool|true  $cacheable
  * @param bool|false $report
  *
+require_once __DIR__ . '/lib/custom_themes.inc.php';
+
 /**
- * Normalize theme mode value to 'auto', 'light', or 'dark'.
+ * Normalize theme mode value to 'auto', 'light', 'dark', or 'custom:<slug>'.
  * Legacy 'default' maps to 'auto' (automatic OS/system theme detection).
  *
  * @param string|null $raw
@@ -540,25 +542,88 @@ function mw_normalize_theme_mode($raw)
     if ('light' === $v || 'dark' === $v) {
         return $v;
     }
+    if (strpos($v, 'custom:') === 0) {
+        $slug = substr($v, 7);
+        if (preg_match('/^[a-z0-9\-]{2,64}$/', $slug)) {
+            return 'custom:' . $slug;
+        }
+    }
     return 'auto';
 }
 
 /**
- * Resolve current user's preferred theme mode ('auto', 'light', 'dark').
- * Priority: authenticated user_preferences.theme -> MW_THEME cookie -> 'auto'.
+ * Resolve current user's active custom theme record (if mode is custom:<slug>).
+ *
+ * @param string|null $mode
+ * @return array<string, mixed>|null
+ */
+function mw_get_active_custom_theme($mode = null)
+{
+    $m = $mode !== null ? mw_normalize_theme_mode($mode) : mw_get_user_theme_mode();
+    if (strpos($m, 'custom:') !== 0 || empty($_SESSION['myusername'])) {
+        return null;
+    }
+    $slug = substr($m, 7);
+    return mw_get_user_custom_theme($_SESSION['myusername'], $slug);
+}
+
+/**
+ * Resolve current user's preferred theme mode ('auto', 'light', 'dark', or 'custom:<slug>').
+ * Supports instant recovery via ?theme=reset.
  *
  * @return string
  */
 function mw_get_user_theme_mode()
 {
+    // Safety recovery escape hatch: ?theme=reset immediately resets user theme to 'auto'
+    static $resetHandled = false;
+    if (!$resetHandled && isset($_GET['theme']) && strtolower(trim((string)$_GET['theme'])) === 'reset') {
+        $resetHandled = true;
+        if (!empty($_SESSION['myusername']) && function_exists('get_user_preferences') && function_exists('save_user_preferences')) {
+            $prefs = get_user_preferences($_SESSION['myusername']);
+            $prefs['theme'] = 'auto';
+            save_user_preferences($_SESSION['myusername'], $prefs);
+        }
+        $_COOKIE['MW_THEME'] = 'auto';
+        if (!headers_sent()) {
+            $cookieParams = session_get_cookie_params();
+            $isHttps = (isset($_SERVER['HTTPS']) && 'on' === $_SERVER['HTTPS'])
+                || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && 'https' === $_SERVER['HTTP_X_FORWARDED_PROTO']);
+            setcookie('MW_THEME', 'auto', [
+                'expires' => time() + 31536000,
+                'path' => $cookieParams['path'] ?: '/',
+                'domain' => $cookieParams['domain'] ?: '',
+                'secure' => $isHttps,
+                'httponly' => false,
+                'samesite' => 'Lax',
+            ]);
+        }
+        return 'auto';
+    }
+
     if (!empty($_SESSION['myusername']) && function_exists('get_user_preference')) {
         $dbTheme = get_user_preference($_SESSION['myusername'], 'theme', '');
         if ($dbTheme !== '' && $dbTheme !== null) {
-            return mw_normalize_theme_mode($dbTheme);
+            $norm = mw_normalize_theme_mode($dbTheme);
+            if (strpos($norm, 'custom:') === 0) {
+                $slug = substr($norm, 7);
+                if (mw_get_user_custom_theme($_SESSION['myusername'], $slug) !== null) {
+                    return $norm;
+                }
+                return 'auto';
+            }
+            return $norm;
         }
     }
     if (!empty($_COOKIE['MW_THEME'])) {
-        return mw_normalize_theme_mode($_COOKIE['MW_THEME']);
+        $norm = mw_normalize_theme_mode($_COOKIE['MW_THEME']);
+        if (strpos($norm, 'custom:') === 0) {
+            if (!empty($_SESSION['myusername']) && mw_get_user_custom_theme($_SESSION['myusername'], substr($norm, 7)) !== null) {
+                return $norm;
+            }
+            return 'auto';
+        }
+        return $norm;
     }
     return 'auto';
 }
@@ -572,25 +637,32 @@ function mw_get_user_theme_mode()
 function mw_theme_bootstrap_script($mode = null)
 {
     $serverMode = mw_normalize_theme_mode($mode !== null ? $mode : mw_get_user_theme_mode());
+    $customTheme = mw_get_active_custom_theme($serverMode);
+    if (strpos($serverMode, 'custom:') === 0 && $customTheme === null) {
+        $serverMode = 'auto';
+    }
+    $customBase = $customTheme !== null ? $customTheme['base'] : '';
     $hasSessionUser = !empty($_SESSION['myusername']) ? 'true' : 'false';
     $tokenJson = json_encode((string)($_SESSION['token'] ?? ''));
 
     return '<script>(function(){'
-        . 'var sm=' . json_encode($serverMode) . ',hasUser=' . $hasSessionUser . ';'
+        . 'var sm=' . json_encode($serverMode) . ',cb=' . json_encode($customBase) . ',hasUser=' . $hasSessionUser . ';'
         . 'var mode=sm;'
         . 'if(!hasUser){try{var ls=localStorage.getItem("mw_theme_mode");if(ls==="auto"||ls==="light"||ls==="dark")mode=ls;}catch(e){}}'
         . 'var sys=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";'
-        . 'var res=(mode==="auto")?sys:mode;'
+        . 'var isCustom=(mode.indexOf("custom:")===0&&cb!=="");'
+        . 'var res=isCustom?cb:((mode==="auto")?sys:mode);'
         . 'var de=document.documentElement;'
         . 'de.setAttribute("data-theme",res);'
         . 'de.setAttribute("data-theme-mode",mode);'
+        . 'if(isCustom){de.setAttribute("data-custom-theme","1");window.MW_CUSTOM_THEME_BASE=cb;}else{de.removeAttribute("data-custom-theme");}'
         . 'de.style.colorScheme=res;'
         . 'if(hasUser){window.MW_THEME_TOKEN=' . $tokenJson . ';try{localStorage.setItem("mw_theme_mode",mode);}catch(e){}}'
         . '})();</script>' . "\n";
 }
 
 /**
- * Output cache-busted Dark Theme stylesheet and theme controller script tags.
+ * Output cache-busted Dark Theme stylesheet, compiled custom theme CSS (if active), and theme controller script.
  *
  * @return string
  */
@@ -599,6 +671,10 @@ function mw_theme_head_assets()
     $darkVer = rawurlencode((string)mailwatch_version()) . '-' . (file_exists(__DIR__ . '/theme-dark.css') ? (filesize(__DIR__ . '/theme-dark.css') . '-' . filemtime(__DIR__ . '/theme-dark.css')) : '1');
     $jsVer = rawurlencode((string)mailwatch_version()) . '-' . (file_exists(__DIR__ . '/js/theme.js') ? (filesize(__DIR__ . '/js/theme.js') . '-' . filemtime(__DIR__ . '/js/theme.js')) : '1');
     $out = '<link rel="stylesheet" type="text/css" href="./theme-dark.css?v=' . $darkVer . '">' . "\n";
+    $customTheme = mw_get_active_custom_theme();
+    if ($customTheme !== null) {
+        $out .= mw_compile_custom_theme_css($customTheme);
+    }
     $out .= '<script defer src="./js/theme.js?v=' . $jsVer . '"></script>' . "\n";
     return $out;
 }
@@ -1693,8 +1769,9 @@ function printNavBar()
         echo '</li>' . "\n";
     }
 
-    // 1b. Quick Theme Switcher (Auto / Light / Dark)
-    $themeNavBadge = mw_section_new_badge(['6.4.0'], 'mw-nav-badge-new');
+    // 1b. Quick Theme Switcher (Auto / Light / Dark + Personal Custom Themes)
+    $themeNavBadge = mw_section_new_badge(['6.4.0', '6.5.0'], 'mw-nav-badge-new');
+    $userCustomThemes = !empty($rawUsername) ? mw_get_user_custom_themes($rawUsername) : [];
     echo '<li class="nav-item nav-theme-dropdown" id="navThemeDropdown">' . "\n";
     echo '  <button type="button" id="mwThemeToggleBtn" class="nav-theme-toggle" onclick="toggleNavDropdown(\'navThemeMenu\')" title="Theme: Auto (System)">' . "\n";
     echo '    <span class="mw-theme-btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>' . "\n";
@@ -1714,12 +1791,31 @@ function printNavBar()
     echo '    <button type="button" class="mw-theme-opt-btn" data-mw-theme-opt="dark" onclick="if(window.mwTheme)window.mwTheme.set(\'dark\')">' . "\n";
     echo '      <span>🌙</span><div><div>Dark</div><div class="mw-theme-opt-sub">High-contrast dark UI</div></div><span class="mw-theme-opt-check">✓</span>' . "\n";
     echo '    </button>' . "\n";
+    if (!empty($userCustomThemes)) {
+        echo '    <div class="dropdown-divider"></div>' . "\n";
+        echo '    <div class="dropdown-category-title">My Custom Themes</div>' . "\n";
+        foreach ($userCustomThemes as $ct) {
+            $ctMode = 'custom:' . $ct['slug'];
+            $ctAccent = htmlspecialchars($ct['colors']['accent'] ?? '#3b82f6', ENT_QUOTES, 'UTF-8');
+            $ctBg = htmlspecialchars($ct['colors']['surface'] ?? '#111827', ENT_QUOTES, 'UTF-8');
+            $ctName = htmlspecialchars($ct['name'], ENT_QUOTES, 'UTF-8');
+            $ctBaseLbl = $ct['base'] === 'light' ? 'Light base' : 'Dark base';
+            echo '    <button type="button" class="mw-theme-opt-btn" data-mw-theme-opt="' . htmlspecialchars($ctMode, ENT_QUOTES, 'UTF-8') . '" onclick="if(window.mwTheme)window.mwTheme.set(\'' . htmlspecialchars($ctMode, ENT_QUOTES, 'UTF-8') . '\')">' . "\n";
+            echo '      <span style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,' . $ctBg . ' 50%,' . $ctAccent . ' 50%);border:1px solid rgba(148,163,184,0.6);flex-shrink:0;"></span>';
+            echo '<div><div>' . $ctName . '</div><div class="mw-theme-opt-sub">' . $ctBaseLbl . '</div></div><span class="mw-theme-opt-check">✓</span>' . "\n";
+            echo '    </button>' . "\n";
+        }
+    }
+    echo '    <div class="dropdown-divider"></div>' . "\n";
+    echo '    <a href="themes.php" class="mw-theme-opt-btn" style="text-decoration:none;display:flex;align-items:center;gap:10px;">' . "\n";
+    echo '      <span>🎨</span><div><div>Themes &amp; Gallery' . mw_new_badge('6.5.0') . '</div><div class="mw-theme-opt-sub">Install or import custom themes</div></div>' . "\n";
+    echo '    </a>' . "\n";
     echo '  </div>' . "\n";
     echo '</li>' . "\n";
 
     // 2. User Menu Dropdown (LibreNMS style)
-    $isUserActive = ('user_settings.php' === basename($_SERVER['SCRIPT_FILENAME']));
-    $userMenuNewBadge = mw_section_new_badge(['6.3.0', '6.4.0'], 'mw-nav-badge-new');
+    $isUserActive = ('user_settings.php' === basename($_SERVER['SCRIPT_FILENAME']) || 'themes.php' === basename($_SERVER['SCRIPT_FILENAME']));
+    $userMenuNewBadge = mw_section_new_badge(['6.3.0', '6.4.0', '6.5.0'], 'mw-nav-badge-new');
     echo '<li class="nav-item nav-user-dropdown' . ($isUserActive ? ' active' : '') . '" id="navUserDropdown">' . "\n";
     echo '  <button type="button" class="nav-user-toggle" onclick="toggleNavDropdown(\'navUserMenu\')" title="' . $displayName . '">' . "\n";
     echo '    <span class="user-avatar-slot">' . $avatarBadge . '</span>' . "\n";
@@ -1744,6 +1840,13 @@ function printNavBar()
     echo '      <div class="dropdown-item-text">' . "\n";
     echo '        <div class="dropdown-item-title">Mobile View (PWA)' . mw_new_badge('6.3.0') . '</div>' . "\n";
     echo '        <div class="dropdown-item-sub">Fast phone UI &amp; 1-tap release</div>' . "\n";
+    echo '      </div>' . "\n";
+    echo '    </a>' . "\n";
+    echo '    <a href="themes.php" class="dropdown-item' . ('themes.php' === basename($_SERVER['SCRIPT_FILENAME']) ? ' active' : '') . '">' . "\n";
+    echo '      <span class="dropdown-icon">🎨</span>' . "\n";
+    echo '      <div class="dropdown-item-text">' . "\n";
+    echo '        <div class="dropdown-item-title">Themes &amp; Gallery' . mw_new_badge('6.5.0') . '</div>' . "\n";
+    echo '        <div class="dropdown-item-sub">Install or import personal themes</div>' . "\n";
     echo '      </div>' . "\n";
     echo '    </a>' . "\n";
     echo '    <a href="user_settings.php" class="dropdown-item' . ($isUserActive ? ' active' : '') . '">' . "\n";

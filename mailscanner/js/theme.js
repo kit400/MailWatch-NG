@@ -13,7 +13,12 @@
     if (!v) return 'auto';
     v = String(v).toLowerCase().trim();
     if (v === 'default' || v === 'system') return 'auto';
+    if (v.indexOf('custom:') === 0 && /^custom:[a-z0-9\-]{2,64}$/.test(v)) return v;
     return VALID_MODES[v] ? v : 'auto';
+  }
+
+  function isCustomMode(m) {
+    return typeof m === 'string' && m.indexOf('custom:') === 0;
   }
 
   function getCookie(name) {
@@ -32,15 +37,18 @@
 
   function resolveTheme(mode) {
     mode = normalizeMode(mode);
+    if (isCustomMode(mode)) {
+      return (window.MW_CUSTOM_THEME_BASE === 'light') ? 'light' : 'dark';
+    }
     return mode === 'auto' ? getSystemTheme() : mode;
   }
 
   function getSavedMode() {
     var attrMode = document.documentElement.getAttribute('data-theme-mode');
-    if (attrMode && VALID_MODES[attrMode]) return attrMode;
+    if (attrMode && (VALID_MODES[attrMode] || isCustomMode(attrMode))) return attrMode;
     try {
       var ls = localStorage.getItem('mw_theme_mode');
-      if (ls && VALID_MODES[ls]) return ls;
+      if (ls && (VALID_MODES[ls] || isCustomMode(ls))) return ls;
     } catch (e) {}
     var ck = getCookie('MW_THEME');
     if (ck) return normalizeMode(ck);
@@ -55,15 +63,16 @@
       var icons = {
         auto: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
         dark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-        light: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+        light: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+        custom: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>'
       };
-      if (iconSpan) iconSpan.innerHTML = icons[mode] || icons.auto;
+      if (iconSpan) iconSpan.innerHTML = isCustomMode(mode) ? icons.custom : (icons[mode] || icons.auto);
       var titles = {
         auto: 'Theme: Auto (System — ' + (resolved === 'dark' ? 'Dark' : 'Light') + ')',
         dark: 'Theme: Dark',
         light: 'Theme: Light'
       };
-      btn.setAttribute('title', titles[mode] || titles.auto);
+      btn.setAttribute('title', isCustomMode(mode) ? ('Theme: Custom (' + mode.slice(7) + ')') : (titles[mode] || titles.auto));
     }
 
     // Update dropdown active checkmarks
@@ -221,6 +230,17 @@
 
   function applyTheme(mode, persistServer) {
     mode = normalizeMode(mode);
+    var switchingToCustom = isCustomMode(mode);
+
+    // If switching away from a custom theme, strip the custom theme <style> immediately
+    if (!switchingToCustom) {
+      document.documentElement.removeAttribute('data-custom-theme');
+      var customStyle = document.getElementById('mw-custom-theme-style');
+      if (customStyle && customStyle.parentNode) {
+        customStyle.parentNode.removeChild(customStyle);
+      }
+    }
+
     var resolved = resolveTheme(mode);
 
     document.documentElement.setAttribute('data-theme', resolved);
@@ -229,10 +249,9 @@
 
     try {
       localStorage.setItem('mw_theme_mode', mode);
-      // Keep mobile.php legacy key in sync
       if (mode === 'auto') {
         localStorage.removeItem('mw_mobile_theme');
-      } else {
+      } else if (!switchingToCustom) {
         localStorage.setItem('mw_mobile_theme', mode);
       }
     } catch (e) {}
@@ -254,6 +273,10 @@
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ theme: mode, token: window.MW_THEME_TOKEN })
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (switchingToCustom && res && res.ok) {
+            window.location.reload();
+          }
         }).catch(function () {});
       } catch (e) {}
     }
