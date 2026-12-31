@@ -182,9 +182,9 @@ html[data-theme="dark"] hr {
 html[data-theme="dark"] code,
 html[data-theme="dark"] pre,
 html[data-theme="dark"] kbd {
-  background-color: #0f172a;
-  color: #e2e8f0;
-  border-color: var(--dm-border);
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: var(--dm-border) !important;
 }
 
 /* Native Form Elements */
@@ -1677,11 +1677,20 @@ html[data-theme="dark"] .msg-flow-card-meta {
 }
 
 html[data-theme="dark"] .msg-header-tab {
+  background: transparent !important;
+  border-color: transparent !important;
   color: var(--dm-muted) !important;
 }
 
 html[data-theme="dark"] .msg-header-tab:hover {
+  background: rgba(148, 163, 184, 0.12) !important;
   color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .msg-flow-val code {
+  background: #1e293b !important;
+  color: #93c5fd !important;
+  border: 1px solid var(--dm-border) !important;
 }
 
 html[data-theme="dark"] .msg-header-tab.active,
