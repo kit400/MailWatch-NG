@@ -522,11 +522,6 @@ function disableBrowserCache()
     header('Cache-Control: post-check=0, pre-check=0', false);
 }
 
-/**
- * @param int        $refresh
- * @param bool|true  $cacheable
- * @param bool|false $report
- *
 require_once __DIR__ . '/lib/custom_themes.inc.php';
 
 /**
