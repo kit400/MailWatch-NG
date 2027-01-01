@@ -1,9 +1,9 @@
 {
-  "version": "6.5.0",
+  "version": "6.6.0",
   "name": "EFA-NG / MailWatch-NG",
-  "release_date": "2026-12-31",
-  "title": "EFA-NG 6.5.0 Released",
-  "short_description": "Online Theme Studio, Community Theme Gallery & Per-User Safe Theme Installer (zero-CSS-injection 14-token JSON schema, 5-star ratings, offline .efatheme.json import), native transparent dark logo, DMARC Analyze button fix, and full dark-theme polish across Header, Message Detail, User Manager, System Notifications & Software Versions.",
+  "release_date": "2027-01-01",
+  "title": "EFA-NG 6.6.0 Released",
+  "short_description": "Personal Favorite Tools & My Tools navigation dropdown, MariaDB tuning override filename fix (zz-efa-tuning.cnf), full CSS-variable custom theme coverage with dynamic ECharts legend auto-styling, and dark/custom theme contrast polish across Filter History, User Settings, Threat Intelligence & DMARC Analyzer.",
   "changelog_url": "https://efa-ng.space.ua/docs/08-changelog",
   "upgrade_command": "dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd",
   "instructions": "Option 1 (Interactive CLI Console): Run 'eFa-Configure' via SSH and select '13) Update System & Packages'. Option 2 (Direct Shell Command): dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd"
